@@ -1,16 +1,16 @@
 name: twilio_flutter
-description: A Package that helps with twilio API services. Features include sending SMS and WhatsApp messages among others.
-version: 0.9.3
+description: A Package that helps with twilio API services. Features include sending SMS, WhatsApp, Messenger, Verify, and SendGrid Email.
+version: 1.0.0
 homepage: https://github.com/adarshbalu/twilio_flutter
 
 environment:
-  sdk: '>=2.15.0 <4.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   http: ^1.2.0
   get_it: '>=7.6.7 <10.0.0'
-  logging: ^1.0.0
+  logging: ^1.2.0
 
 dev_dependencies:
   lints: ^4.0.0
-  test: ^1.24.0
+  test: ^1.25.0

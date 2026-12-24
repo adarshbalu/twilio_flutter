@@ -1,6 +1,7 @@
 name: Publish to pub.dev (prod)
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - prod
@@ -32,43 +33,60 @@ jobs:
       - name: Run unit tests
         run: dart test
 
-      - name: Bump patch version and update CHANGELOG.md
-        id: bump
+      - name: Determine version (skip bump if [skip-bump] or workflow_dispatch)
+        id: version
         run: |
           CURRENT_VERSION=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')
-          IFS='.' read -r MAJOR MINOR PATCH <<< "${CURRENT_VERSION%%+*}"
-          NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
-          sed -i "s/^version: .*/version: ${NEW_VERSION}/" pubspec.yaml
-          RELEASE_DATE=$(date -u +%Y-%m-%d)
-          if ! grep -q "## \[${NEW_VERSION}\]" CHANGELOG.md; then
-            TMP_CHANGELOG=$(mktemp)
-            {
-              echo "## [${NEW_VERSION}] ${RELEASE_DATE}"
-              echo ""
-              echo "- Release v${NEW_VERSION}"
-              echo ""
-              cat CHANGELOG.md
-            } > "$TMP_CHANGELOG"
-            mv "$TMP_CHANGELOG" CHANGELOG.md
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]] || [[ "${{ github.event.head_commit.message }}" == *"[skip-bump]"* ]]; then
+            echo "new_version=${CURRENT_VERSION}" >> "$GITHUB_OUTPUT"
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+            echo "Keeping exact version: ${CURRENT_VERSION}"
+          else
+            IFS='.' read -r MAJOR MINOR PATCH <<< "${CURRENT_VERSION%%+*}"
+            NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
+            sed -i "s/^version: .*/version: ${NEW_VERSION}/" pubspec.yaml
+            RELEASE_DATE=$(date -u +%Y-%m-%d)
+            if ! grep -q "## \[${NEW_VERSION}\]" CHANGELOG.md; then
+              TMP_CHANGELOG=$(mktemp)
+              {
+                echo "## [${NEW_VERSION}] ${RELEASE_DATE}"
+                echo ""
+                echo "- Release v${NEW_VERSION}"
+                echo ""
+                cat CHANGELOG.md
+              } > "$TMP_CHANGELOG"
+              mv "$TMP_CHANGELOG" CHANGELOG.md
+            fi
+            echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
+            echo "bumped=true" >> "$GITHUB_OUTPUT"
+            echo "Bumped version: ${CURRENT_VERSION} -> ${NEW_VERSION}"
           fi
-          echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Bumped version: ${CURRENT_VERSION} -> ${NEW_VERSION}"
 
       - name: Commit and tag version bump
+        if: steps.version.outputs.bumped == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add pubspec.yaml CHANGELOG.md
-          git commit -m "chore(release): v${{ steps.bump.outputs.new_version }}"
-          git tag "v${{ steps.bump.outputs.new_version }}"
+          git commit -m "chore(release): v${{ steps.version.outputs.new_version }}"
+          git tag "v${{ steps.version.outputs.new_version }}"
+
+      - name: Tag exact version
+        if: steps.version.outputs.bumped == 'false'
+        run: |
+          if ! git rev-parse "v${{ steps.version.outputs.new_version }}" >/dev/null 2>&1; then
+            git tag "v${{ steps.version.outputs.new_version }}"
+          fi
 
       - name: Pub publish dry run
         run: dart pub publish --dry-run
 
       - name: Push version bump and tag
         run: |
-          git push origin HEAD
-          git push origin "v${{ steps.bump.outputs.new_version }}"
+          if [[ "${{ steps.version.outputs.bumped }}" == "true" ]]; then
+            git push origin HEAD
+          fi
+          git push origin "v${{ steps.version.outputs.new_version }}" || true
 
       - name: Publish to pub.dev
         run: dart pub publish --force

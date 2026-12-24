@@ -1,3 +1,16 @@
+## [1.0.0] 2026-12-25
+
+- **Major release**: Requires Dart SDK `>=3.0.0 <4.0.0` and upgrades `get_it` support up to `9.3.0`
+- Added `TwilioEmail` (Twilio SendGrid v3 `/v3/mail/send`) with `202 Accepted` support
+- Added WhatsApp media attachments (`mediaUrl`) and Content API templates (`contentSid`, `contentVariables`)
+- Added optional `subaccountSid` support across `TwilioFlutter`, `TwilioMessagingService`, and `TwilioMessenger`
+- Added Alphanumeric Sender ID support & validation (`TwilioSmsValidator.validateAlphanumericSenderId`)
+- Fixed `NetworkHelper.getRequest` runtime `TypeError` on `getSmsList` and `getSMS`
+- Fixed `fromNumber` forwarding for WhatsApp and scheduled messages
+- Fixed `verifyCode` returning `ResponseState.SUCCESS` when OTP `status != 'approved'`
+- Hardened `RequestUtils` URL path/query encoding, added 30s HTTP timeouts, reused `http.Client`, cached auth headers, and redacted PII from logs
+- Added comprehensive unit test suite (`dart test`) and updated `README.md` and Dartdocs
+
 ## [0.9.3] 2026-12-24
 
 - Release v0.9.3

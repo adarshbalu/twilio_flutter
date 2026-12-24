@@ -30,7 +30,7 @@ To use this package :
 dependencies:
   flutter:
     sdk: flutter
-  twilio_flutter:
+  twilio_flutter: ^1.0.0
 ```
 
 ## How to use
@@ -42,6 +42,8 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 - Auth Token
 - Messaging Service SID (Optional, required for features like scheduled messages)
 - Verification service SID (Optional, required for Twilio verify feature)
+- Subaccount SID (Optional, pass `subaccountSid` to `TwilioFlutter`, `TwilioMessagingService`, or `TwilioMessenger` to scope requests to a subaccount)
+- SendGrid API Key (Optional, required for `TwilioEmail`)
 
 
 ## Features and service list
