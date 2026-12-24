@@ -28,7 +28,7 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
       required TwilioCreds twilioCreds,
       String? fromNumber}) async {
     try {
-      logger.info("SMS Initiated from [${twilioCreds.twilioNumber}]");
+      logger.info("SMS Initiated from [${fromNumber ?? twilioCreds.twilioNumber}]");
       return await _smsRepository.sendSMS(
           toNumber: toNumber,
           messageBody: messageBody,
@@ -86,7 +86,7 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
     try {
       _smsValidator.validateDateTime(sendAt);
       logger.info(
-          "Scheduled SMS Initiated from [${twilioCreds.messagingServiceSid}]");
+          "SMS Initiated from [${twilioCreds.messagingServiceSid}]");
       return await _smsRepository.sendScheduledSms(
           toNumber: toNumber,
           messageBody: messageBody,
@@ -129,7 +129,7 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
       String? fromNumber}) async {
     try {
       logger.info(
-          "Scheduled SMS Initiated from [${twilioCreds.messagingServiceSid}]");
+          "SMS Initiated from [${twilioCreds.messagingServiceSid}]");
       return await _smsRepository.sendSms(
           toNumber: toNumber,
           messageBody: messageBody,

@@ -1,30 +1,14 @@
-class TwilioSmsValidator {
+import 'package:twilio_flutter/src/shared/validation/base_validator.dart';
+
+/// Input validator for SMS operations.
+class TwilioSmsValidator extends BaseValidator {
+  /// Validates that [number] for [field] is not null.
   void validateNullNumber(String? number, String field) {
-    if (number != null) throw Exception("Input $field number is null");
-  }
-
-  void validateNumber(String number) {
-    final RegExp regex = RegExp(r'^\+[1-9][0-9]{1,3}[0-9]{10}$');
-    if (!regex.hasMatch(number)) {
-      throw Exception("Input Twilio number is invalid");
+    if (number == null) {
+      throw Exception('Input $field number is null');
     }
   }
 
-  void validateDateTime(String date) {
-    final DateTime? inputDateTime = DateTime.tryParse(date);
-    if (inputDateTime == null) {
-      throw Exception("Invalid Date time format");
-    }
-    if (!_isFifteenMinutesAfterCurrentTime(inputDateTime)) {
-      throw Exception(
-          "Date and time must be a minimum 15 minutes before current time");
-    }
-  }
-
-  bool _isFifteenMinutesAfterCurrentTime(DateTime inputDateTime) {
-    DateTime currentDateTime = DateTime.now();
-    DateTime fifteenMinutesLater = currentDateTime.add(Duration(minutes: 15));
-
-    return inputDateTime.isAfter(fifteenMinutesLater);
-  }
+  /// Validates that [number] is a valid E.164 phone number.
+  void validateNumber(String number) => validatePhoneNumber(number);
 }

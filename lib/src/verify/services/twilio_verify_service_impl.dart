@@ -26,10 +26,12 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
           twilioCreds: twilioCreds, serviceName: serviceName);
     } on HttpCallException catch (e) {
       throw TwilioFlutterException(
-          message: "Failed to Send SMS", thrownException: e);
+          message: "Failed to Create Verification Service",
+          thrownException: e);
     } on Exception catch (e) {
       throw TwilioFlutterException(
-          message: "Unknown Error: Failed to Send SMS", thrownException: e);
+          message: "Unknown Error: Failed to Create Verification Service",
+          thrownException: e);
     }
   }
 
