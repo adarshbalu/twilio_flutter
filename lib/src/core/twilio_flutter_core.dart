@@ -18,12 +18,10 @@ class TwilioFlutter {
   late TwilioWhatsAppService _whatsAppService;
   late TwilioVerifyService _twilioVerifyService;
 
-  /// Creates a TwilioFlutter Object with [accountSid] , [authToken] , [twilioNumber].
-  /// Optional parameter [messagingServiceSid] can be passed in if [sendScheduledSms] is required.
-  /// [accountSid] , [authToken] , [twilioNumber]  Your Account Sid and Auth Token from twilio.com/console
-  ///  Should be not null Strings.
+  /// Creates a TwilioFlutter object with [accountSid], [authToken], and [twilioNumber].
+  /// [accountSid], [authToken], and [twilioNumber] can be found in twilio.com/console.
   ///
-  /// [twilioNumber] can later be changed.
+  /// [twilioNumber] can later be changed with [changeDefaultTwilioNumber].
   TwilioFlutter(
       {required String accountSid,
       required String authToken,
@@ -128,7 +126,7 @@ class TwilioFlutter {
   }
 
   ///	sendVerificationCode
-  ///	 [verificationChannel] : Channel for verification, possible values: sms, whatsapp
+  ///	 [verificationChannel] : Channel for verification (sms, whatsapp, or call)
   /// [recipient]: Recipient address, can be mobile number, email etc depending on channel
   /// [verificationServiceId] : Verification service sid of the service
   ///
