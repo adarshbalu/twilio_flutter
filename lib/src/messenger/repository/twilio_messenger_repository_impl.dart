@@ -5,7 +5,6 @@ import 'package:twilio_flutter/src/shared/dto/twilio_response.dart';
 import 'package:twilio_flutter/src/shared/enums/request_type.dart';
 import 'package:twilio_flutter/src/shared/services/network.dart';
 import 'package:twilio_flutter/src/shared/utils/log_helper.dart';
-import 'package:twilio_flutter/src/shared/utils/request_utils.dart';
 
 class TwilioMessengerRepositoryImpl extends TwilioMessengerRepository {
   final logger = LogHelper(className: 'TwilioMessengerRepositoryImpl');
@@ -16,7 +15,7 @@ class TwilioMessengerRepositoryImpl extends TwilioMessengerRepository {
       required String messageBody,
       required TwilioMessengerCreds twilioCreds,
       String? senderIdentifier}) async {
-    final headers = RequestUtils.generateHeaderWithBase64(twilioCreds.cred);
+    final headers = twilioCreds.headers;
 
     final body = {
       'From': 'messenger:' + (senderIdentifier ?? twilioCreds.messengerId),

@@ -27,17 +27,18 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
       required TwilioCreds twilioCreds,
       String? fromNumber}) async {
     try {
-      logger.info(
-          "Whatsapp Message Initiated from [${fromNumber ?? twilioCreds.twilioNumber}]");
+      logger.info("WhatsApp Message Initiated");
       return await _whatsAppRepository.sendWhatsAppMessage(
           toNumber: toNumber,
           messageBody: messageBody,
           twilioCreds: twilioCreds,
           fromNumber: fromNumber);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Send Whatsapp message", e, st);
       throw TwilioFlutterException(
           message: "Failed to Send Whatsapp message", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to Send Whatsapp message", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Send Whatsapp message",
           thrownException: e);
@@ -61,11 +62,14 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
           twilioCreds: twilioCreds,
           sendAt: sendAt,
           fromNumber: fromNumber);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Send scheduled Whatsapp message", e, st);
       throw TwilioFlutterException(
           message: "Failed to Send scheduled Whatsapp message",
           thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe(
+          "Unknown Error: Failed to Send scheduled Whatsapp message", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Send scheduled Whatsapp message",
           thrownException: e);
@@ -81,11 +85,14 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
           "Cancel Scheduled WhatsApp Message initiated for : [${messageSid}]");
       return await _whatsAppRepository.cancelScheduledWhatsAppMessage(
           messageSid: messageSid, twilioCreds: twilioCreds);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to cancel scheduled Whatsapp message", e, st);
       throw TwilioFlutterException(
           message: "Failed to cancel scheduled Whatsapp message",
           thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe(
+          "Unknown Error: Failed to cancel scheduled Whatsapp message", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to cancel scheduled Whatsapp message",
           thrownException: e);
@@ -106,10 +113,16 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
           messageBody: messageBody,
           twilioCreds: twilioCreds,
           fromNumber: fromNumber);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning(
+          "Failed to Send Whatsapp message via messaging service", e, st);
       throw TwilioFlutterException(
           message: "Failed to Send Whatsapp message", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe(
+          "Unknown Error: Failed to Send Whatsapp message via messaging service",
+          e,
+          st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Send Whatsapp message",
           thrownException: e);

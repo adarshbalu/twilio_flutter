@@ -18,8 +18,7 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
       required String messageBody,
       required TwilioCreds twilioCreds,
       String? fromNumber}) async {
-    final headers =
-        RequestUtils.generateHeaderWithBase64(twilioCreds.authString);
+    final headers = twilioCreds.headers;
     final String url = RequestUtils.generateMessagesUrl(twilioCreds.accountSid);
     final body = {
       'From': 'whatsapp:' + (fromNumber ?? twilioCreds.twilioNumber),
@@ -39,7 +38,7 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
       required TwilioMessagingServiceCreds twilioCreds,
       required String sendAt,
       String? fromNumber}) async {
-    final headers = RequestUtils.generateHeaderWithBase64(twilioCreds.cred);
+    final headers = twilioCreds.headers;
     final body = {
       'To': 'whatsapp:' + toNumber,
       'Body': messageBody,
@@ -65,7 +64,7 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
       required TwilioMessagingServiceCreds twilioCreds}) async {
     final String url =
         RequestUtils.generateSpecificSmsUrl(twilioCreds.accountSid, messageSid);
-    final headers = RequestUtils.generateHeaderWithBase64(twilioCreds.cred);
+    final headers = twilioCreds.headers;
     final body = {'Status': 'canceled'};
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, body: body, requestType: RequestType.POST);
@@ -79,7 +78,7 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
       required String messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
       String? fromNumber}) async {
-    final headers = RequestUtils.generateHeaderWithBase64(twilioCreds.cred);
+    final headers = twilioCreds.headers;
     final body = {
       'To': 'whatsapp:' + toNumber,
       'Body': messageBody,
