@@ -522,7 +522,7 @@ our [GitHub](https://github.com/adarshbalu/twilio_flutter/issues) page.
 ## Want to contribute
 
 If you would like to contribute to the plugin (e.g. by improving the documentation, solving a bug or adding a cool new
-feature), please open an [issue](https://github.com/adarshbalu/twilio_flutter/issues) or send us your [pull request](https://github.com/adarshbalu/twilio_flutter/pulls).
+feature), please read our [Contributing Guide](CONTRIBUTING.md), open an [issue](https://github.com/adarshbalu/twilio_flutter/issues), or send a [pull request](https://github.com/adarshbalu/twilio_flutter/pulls) targeting the **`master`** branch (only repository admins open PRs to `prod` for deployment).
 
 
 ## Author
