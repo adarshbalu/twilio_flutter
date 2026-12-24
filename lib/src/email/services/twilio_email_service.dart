@@ -17,4 +17,68 @@ abstract class TwilioEmailService {
     String? templateId,
     Map<String, dynamic>? dynamicTemplateData,
   });
+
+  Future<TwilioResponse> upsertContacts({
+    required Map<String, String> headers,
+    required List<Map<String, dynamic>> contacts,
+    List<String>? listIds,
+  });
+
+  Future<TwilioResponse> searchContacts({
+    required Map<String, String> headers,
+    required String query,
+  });
+
+  Future<TwilioResponse> deleteContacts({
+    required Map<String, String> headers,
+    required List<String> contactIds,
+  });
+
+  Future<TwilioResponse> createList({
+    required Map<String, String> headers,
+    required String name,
+  });
+
+  Future<TwilioResponse> listLists({
+    required Map<String, String> headers,
+    String? pageSize,
+  });
+
+  Future<TwilioResponse> deleteList({
+    required Map<String, String> headers,
+    required String listId,
+  });
+
+  Future<TwilioResponse> listTemplates({
+    required Map<String, String> headers,
+    String? generations,
+  });
+
+  Future<TwilioResponse> getTemplate({
+    required Map<String, String> headers,
+    required String templateId,
+  });
+
+  Future<TwilioResponse> listBounces({
+    required Map<String, String> headers,
+  });
+
+  Future<TwilioResponse> deleteBounce({
+    required Map<String, String> headers,
+    required String email,
+  });
+
+  Future<TwilioResponse> listGlobalUnsubscribes({
+    required Map<String, String> headers,
+  });
+
+  Future<TwilioResponse> addGlobalUnsubscribes({
+    required Map<String, String> headers,
+    required List<String> recipientEmails,
+  });
+
+  Future<TwilioResponse> deleteGlobalUnsubscribe({
+    required Map<String, String> headers,
+    required String email,
+  });
 }

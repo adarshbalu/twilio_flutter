@@ -26,18 +26,36 @@ class NetworkHelper {
     Object? body,
     required RequestType requestType,
     http.Client? client,
-  }) {
+  }) async {
+    final uri = Uri.parse(url);
+    logger.fine('HTTP ${requestType.name} ${uri.host}${uri.path}');
+    late final http.Response response;
     if (requestType == RequestType.GET) {
-      return getRequest(url, headers, client: client);
+      response = await getRequest(url, headers, client: client);
     } else if (requestType == RequestType.POST) {
-      if (body != null) {
-        return createRequest(url, headers, body, client: client);
+      if (body == null) {
+        throw HttpCallException(
+            message: 'Invalid request',
+            errorData: ErrorData.getGenericErrorData());
       }
+      response = await createRequest(url, headers, body, client: client);
+    } else if (requestType == RequestType.PUT) {
+      if (body == null) {
+        throw HttpCallException(
+            message: 'Invalid request',
+            errorData: ErrorData.getGenericErrorData());
+      }
+      response = await putRequest(url, headers, body, client: client);
     } else if (requestType == RequestType.DELETE) {
-      return deleteRequest(url, headers, client: client);
+      response = await deleteRequest(url, headers, client: client);
+    } else {
+      throw HttpCallException(
+          message: 'Invalid request',
+          errorData: ErrorData.getGenericErrorData());
     }
-    throw HttpCallException(
-        message: 'Invalid request', errorData: ErrorData.getGenericErrorData());
+    logger.fine(
+        'HTTP ${response.statusCode} ${requestType.name} ${uri.host}${uri.path}');
+    return response;
   }
 
   static Future<http.Response> getRequest(
@@ -61,6 +79,20 @@ class NetworkHelper {
     try {
       final http.Response response = await _resolveClient(client)
           .post(Uri.parse(url), headers: headers, body: body)
+          .timeout(_requestTimeout);
+      return response;
+    } on Exception catch (e) {
+      throw HttpCallException(
+          message: e.toString(), errorData: ErrorData.generateFromException(e));
+    }
+  }
+
+  static Future<http.Response> putRequest(
+      String url, Map<String, String> headers, Object body,
+      {http.Client? client}) async {
+    try {
+      final http.Response response = await _resolveClient(client)
+          .put(Uri.parse(url), headers: headers, body: body)
           .timeout(_requestTimeout);
       return response;
     } on Exception catch (e) {

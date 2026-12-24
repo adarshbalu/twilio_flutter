@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:twilio_flutter/src/shared/dto/error_data.dart';
 import 'package:twilio_flutter/src/shared/dto/twilio_creds.dart';
@@ -103,6 +105,167 @@ class TwilioVerifyRepositoryImpl extends TwilioVerifyRepository {
       requestType: RequestType.POST,
     );
     logger.info("Verification [$verificationSid] canceled");
+    return handleRequest(response: response, requestType: RequestType.POST);
+  }
+
+  @override
+  Future<TwilioResponse> createFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String friendlyName,
+    required String factorType,
+    Map<String, String>? binding,
+    Map<String, String>? config,
+  }) async {
+    final body = <String, String>{
+      'FriendlyName': friendlyName,
+      'FactorType': factorType,
+    };
+    binding?.forEach((key, value) => body['Binding.$key'] = value);
+    config?.forEach((key, value) => body['Config.$key'] = value);
+
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: RequestUtils.generateVerifyFactorsUrl(
+          verificationServiceId, identity),
+      headers: twilioCreds.headers,
+      body: body,
+      requestType: RequestType.POST,
+    );
+    return handleRequest(response: response, requestType: RequestType.POST);
+  }
+
+  @override
+  Future<TwilioResponse> listFactors({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+  }) async {
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: RequestUtils.generateVerifyFactorsUrl(
+          verificationServiceId, identity),
+      headers: twilioCreds.headers,
+      requestType: RequestType.GET,
+    );
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> getFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+  }) async {
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: RequestUtils.generateSpecificVerifyFactorUrl(
+          verificationServiceId, identity, factorSid),
+      headers: twilioCreds.headers,
+      requestType: RequestType.GET,
+    );
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> verifyFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+    required String authPayload,
+  }) async {
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: RequestUtils.generateSpecificVerifyFactorUrl(
+          verificationServiceId, identity, factorSid),
+      headers: twilioCreds.headers,
+      body: {'AuthPayload': authPayload},
+      requestType: RequestType.POST,
+    );
+    return handleRequest(response: response, requestType: RequestType.POST);
+  }
+
+  @override
+  Future<TwilioResponse> deleteFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+  }) async {
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: RequestUtils.generateSpecificVerifyFactorUrl(
+          verificationServiceId, identity, factorSid),
+      headers: twilioCreds.headers,
+      requestType: RequestType.DELETE,
+    );
+    return handleRequest(response: response, requestType: RequestType.DELETE);
+  }
+
+  @override
+  Future<TwilioResponse> createChallenge({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+    String? authPayload,
+    String? message,
+    Map<String, dynamic>? details,
+    String? expirationDate,
+  }) async {
+    final body = <String, String>{'FactorSid': factorSid};
+    if (authPayload != null && authPayload.isNotEmpty) {
+      body['AuthPayload'] = authPayload;
+    }
+    if (message != null && message.isNotEmpty) {
+      body['Details.Message'] = message;
+    }
+    if (details != null && details.isNotEmpty) {
+      body['Details.Fields'] = jsonEncode(details);
+    }
+    if (expirationDate != null && expirationDate.isNotEmpty) {
+      body['ExpirationDate'] = expirationDate;
+    }
+
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: RequestUtils.generateVerifyChallengesUrl(
+          verificationServiceId, identity),
+      headers: twilioCreds.headers,
+      body: body,
+      requestType: RequestType.POST,
+    );
+    return handleRequest(response: response, requestType: RequestType.POST);
+  }
+
+  @override
+  Future<TwilioResponse> getChallenge({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String challengeSid,
+  }) async {
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: RequestUtils.generateSpecificVerifyChallengeUrl(
+          verificationServiceId, identity, challengeSid),
+      headers: twilioCreds.headers,
+      requestType: RequestType.GET,
+    );
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> updateChallenge({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String challengeSid,
+    required String authPayload,
+  }) async {
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: RequestUtils.generateSpecificVerifyChallengeUrl(
+          verificationServiceId, identity, challengeSid),
+      headers: twilioCreds.headers,
+      body: {'AuthPayload': authPayload},
+      requestType: RequestType.POST,
+    );
     return handleRequest(response: response, requestType: RequestType.POST);
   }
 }

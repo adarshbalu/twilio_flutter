@@ -2,9 +2,26 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:twilio_flutter/src/shared/enums/request_type.dart';
+import 'package:twilio_flutter/src/shared/services/network.dart';
 import 'package:twilio_flutter/twilio_flutter.dart';
 
 abstract class NetworkRepository {
+  static final LogHelper _logger = LogHelper(className: 'NetworkRepository');
+  Future<TwilioResponse> sendRequest({
+    required String url,
+    required Map<String, String> headers,
+    required RequestType requestType,
+    Object? body,
+  }) async {
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: url,
+      headers: headers,
+      body: body,
+      requestType: requestType,
+    );
+    return handleRequest(response: response, requestType: requestType);
+  }
+
   TwilioResponse handleRequest(
       {required http.Response response, required RequestType requestType}) {
     final jsonData = _tryDecodeJson(response.body);
@@ -12,16 +29,19 @@ abstract class NetworkRepository {
       return TwilioResponse.fromJson(
           metadata: jsonData, responseCode: response.statusCode);
     } else {
+      final errorData = jsonData != null
+          ? ErrorData.fromJson(jsonData)
+          : ErrorData(
+              response.statusCode,
+              response.reasonPhrase ?? 'HTTP ${response.statusCode}',
+              null,
+              response.statusCode);
+      _logger.warning(
+          'Twilio API error HTTP ${response.statusCode} (code: ${errorData.code})');
       return TwilioResponse.fromJson(
           metadata: jsonData,
           responseCode: response.statusCode,
-          errorData: jsonData != null
-              ? ErrorData.fromJson(jsonData)
-              : ErrorData(
-                  response.statusCode,
-                  response.reasonPhrase ?? 'HTTP ${response.statusCode}',
-                  null,
-                  response.statusCode));
+          errorData: errorData);
     }
   }
 

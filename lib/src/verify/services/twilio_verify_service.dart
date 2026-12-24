@@ -26,4 +26,68 @@ abstract class TwilioVerifyService {
     required String verificationServiceId,
     required String verificationSid,
   });
+
+  Future<TwilioResponse> createFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String friendlyName,
+    required String factorType,
+    Map<String, String>? binding,
+    Map<String, String>? config,
+  });
+
+  Future<TwilioResponse> listFactors({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+  });
+
+  Future<TwilioResponse> getFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+  });
+
+  Future<TwilioResponse> verifyFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+    required String authPayload,
+  });
+
+  Future<TwilioResponse> deleteFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+  });
+
+  Future<TwilioResponse> createChallenge({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+    String? authPayload,
+    String? message,
+    Map<String, dynamic>? details,
+    String? expirationDate,
+  });
+
+  Future<TwilioResponse> getChallenge({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String challengeSid,
+  });
+
+  Future<TwilioResponse> updateChallenge({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String challengeSid,
+    required String authPayload,
+  });
 }

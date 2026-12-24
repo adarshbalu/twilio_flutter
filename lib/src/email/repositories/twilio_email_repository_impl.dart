@@ -89,4 +89,154 @@ class TwilioEmailRepositoryImpl extends TwilioEmailRepository {
     logger.info("Email request sent");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
+
+  @override
+  Future<TwilioResponse> upsertContacts({
+    required Map<String, String> headers,
+    required List<Map<String, dynamic>> contacts,
+    List<String>? listIds,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSendGridContactsUrl(),
+        headers: headers,
+        body: jsonEncode({
+          'contacts': contacts,
+          if (listIds != null && listIds.isNotEmpty) 'list_ids': listIds,
+        }),
+        requestType: RequestType.PUT,
+      );
+
+  @override
+  Future<TwilioResponse> searchContacts({
+    required Map<String, String> headers,
+    required String query,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSendGridContactsSearchUrl(),
+        headers: headers,
+        body: jsonEncode({'query': query}),
+        requestType: RequestType.POST,
+      );
+
+  @override
+  Future<TwilioResponse> deleteContacts({
+    required Map<String, String> headers,
+    required List<String> contactIds,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSendGridContactsUrl(ids: contactIds),
+        headers: headers,
+        requestType: RequestType.DELETE,
+      );
+
+  @override
+  Future<TwilioResponse> createList({
+    required Map<String, String> headers,
+    required String name,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSendGridListsUrl(),
+        headers: headers,
+        body: jsonEncode({'name': name}),
+        requestType: RequestType.POST,
+      );
+
+  @override
+  Future<TwilioResponse> listLists({
+    required Map<String, String> headers,
+    String? pageSize,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSendGridListsUrl(pageSize: pageSize),
+        headers: headers,
+        requestType: RequestType.GET,
+      );
+
+  @override
+  Future<TwilioResponse> deleteList({
+    required Map<String, String> headers,
+    required String listId,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSpecificSendGridListUrl(listId),
+        headers: headers,
+        requestType: RequestType.DELETE,
+      );
+
+  @override
+  Future<TwilioResponse> listTemplates({
+    required Map<String, String> headers,
+    String? generations,
+  }) =>
+      sendRequest(
+        url:
+            RequestUtils.generateSendGridTemplatesUrl(generations: generations),
+        headers: headers,
+        requestType: RequestType.GET,
+      );
+
+  @override
+  Future<TwilioResponse> getTemplate({
+    required Map<String, String> headers,
+    required String templateId,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSpecificSendGridTemplateUrl(templateId),
+        headers: headers,
+        requestType: RequestType.GET,
+      );
+
+  @override
+  Future<TwilioResponse> listBounces({
+    required Map<String, String> headers,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSendGridBouncesUrl(),
+        headers: headers,
+        requestType: RequestType.GET,
+      );
+
+  @override
+  Future<TwilioResponse> deleteBounce({
+    required Map<String, String> headers,
+    required String email,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSpecificSendGridBounceUrl(email),
+        headers: headers,
+        requestType: RequestType.DELETE,
+      );
+
+  @override
+  Future<TwilioResponse> listGlobalUnsubscribes({
+    required Map<String, String> headers,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSendGridGlobalUnsubscribesUrl(),
+        headers: headers,
+        requestType: RequestType.GET,
+      );
+
+  @override
+  Future<TwilioResponse> addGlobalUnsubscribes({
+    required Map<String, String> headers,
+    required List<String> recipientEmails,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSendGridGlobalUnsubscribesUrl(),
+        headers: headers,
+        body: jsonEncode({'recipient_emails': recipientEmails}),
+        requestType: RequestType.POST,
+      );
+
+  @override
+  Future<TwilioResponse> deleteGlobalUnsubscribe({
+    required Map<String, String> headers,
+    required String email,
+  }) =>
+      sendRequest(
+        url: RequestUtils.generateSpecificSendGridGlobalUnsubscribeUrl(email),
+        headers: headers,
+        requestType: RequestType.DELETE,
+      );
 }

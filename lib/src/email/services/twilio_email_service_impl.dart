@@ -4,6 +4,7 @@ import 'package:twilio_flutter/src/shared/dto/twilio_response.dart';
 import 'package:twilio_flutter/src/shared/exceptions/http_exception.dart';
 import 'package:twilio_flutter/src/shared/exceptions/twilio_flutter_exception.dart';
 import 'package:twilio_flutter/src/shared/services/service_locator.dart';
+import 'package:twilio_flutter/src/shared/utils/http_call_guard.dart';
 import 'package:twilio_flutter/src/shared/utils/log_helper.dart';
 
 class TwilioEmailServiceImpl extends TwilioEmailService {
@@ -67,4 +68,144 @@ class TwilioEmailServiceImpl extends TwilioEmailService {
           message: "Unknown Error: Failed to send email", thrownException: e);
     }
   }
+
+  @override
+  Future<TwilioResponse> upsertContacts({
+    required Map<String, String> headers,
+    required List<Map<String, dynamic>> contacts,
+    List<String>? listIds,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.upsertContacts(
+          headers: headers,
+          contacts: contacts,
+          listIds: listIds,
+        ),
+        'Failed to upsert SendGrid contacts',
+      );
+
+  @override
+  Future<TwilioResponse> searchContacts({
+    required Map<String, String> headers,
+    required String query,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.searchContacts(headers: headers, query: query),
+        'Failed to search SendGrid contacts',
+      );
+
+  @override
+  Future<TwilioResponse> deleteContacts({
+    required Map<String, String> headers,
+    required List<String> contactIds,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.deleteContacts(
+            headers: headers, contactIds: contactIds),
+        'Failed to delete SendGrid contacts',
+      );
+
+  @override
+  Future<TwilioResponse> createList({
+    required Map<String, String> headers,
+    required String name,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.createList(headers: headers, name: name),
+        'Failed to create SendGrid list',
+      );
+
+  @override
+  Future<TwilioResponse> listLists({
+    required Map<String, String> headers,
+    String? pageSize,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.listLists(headers: headers, pageSize: pageSize),
+        'Failed to list SendGrid lists',
+      );
+
+  @override
+  Future<TwilioResponse> deleteList({
+    required Map<String, String> headers,
+    required String listId,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.deleteList(headers: headers, listId: listId),
+        'Failed to delete SendGrid list',
+      );
+
+  @override
+  Future<TwilioResponse> listTemplates({
+    required Map<String, String> headers,
+    String? generations,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.listTemplates(
+            headers: headers, generations: generations),
+        'Failed to list SendGrid templates',
+      );
+
+  @override
+  Future<TwilioResponse> getTemplate({
+    required Map<String, String> headers,
+    required String templateId,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.getTemplate(
+            headers: headers, templateId: templateId),
+        'Failed to fetch SendGrid template',
+      );
+
+  @override
+  Future<TwilioResponse> listBounces({
+    required Map<String, String> headers,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.listBounces(headers: headers),
+        'Failed to list SendGrid bounces',
+      );
+
+  @override
+  Future<TwilioResponse> deleteBounce({
+    required Map<String, String> headers,
+    required String email,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.deleteBounce(headers: headers, email: email),
+        'Failed to delete SendGrid bounce',
+      );
+
+  @override
+  Future<TwilioResponse> listGlobalUnsubscribes({
+    required Map<String, String> headers,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.listGlobalUnsubscribes(headers: headers),
+        'Failed to list SendGrid global unsubscribes',
+      );
+
+  @override
+  Future<TwilioResponse> addGlobalUnsubscribes({
+    required Map<String, String> headers,
+    required List<String> recipientEmails,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.addGlobalUnsubscribes(
+          headers: headers,
+          recipientEmails: recipientEmails,
+        ),
+        'Failed to add SendGrid global unsubscribes',
+      );
+
+  @override
+  Future<TwilioResponse> deleteGlobalUnsubscribe({
+    required Map<String, String> headers,
+    required String email,
+  }) =>
+      guardHttpCall(
+        () => _emailRepository.deleteGlobalUnsubscribe(
+            headers: headers, email: email),
+        'Failed to delete SendGrid global unsubscribe',
+      );
 }

@@ -1,3 +1,17 @@
+## [2.1.0] 2026-12-25
+
+- **Minor release**: Expanded Twilio, SendGrid, Segment, Security, Docs, and Logging
+- Added Verify v2 TOTP & Push Factors and Challenges (`createFactor`, `listFactors`, `getFactor`, `verifyFactor`, `deleteFactor`, `createChallenge`, `getChallenge`, `updateChallenge`) on `TwilioFlutter`
+- Added `TwilioVideo` (`video.twilio.com/v1`) for Rooms, Participants, Recordings, and Compositions
+- Added `TwilioTaskRouter` (`taskrouter.twilio.com/v1`) for Workspaces, Tasks, Workers, TaskQueues, Activities, and Reservations
+- Added `TwilioMonitor` (`monitor.twilio.com/v1`) for Alerts and audit Events
+- Added `TwilioServerless` (`serverless.twilio.com/v1`) for Services, Environments, Functions, Variables, Builds, and Deployments
+- Added `TwilioSegment` (`api.segment.io/v1` and EU region) for `identify`, `track`, `screen`, `page`, `group`, `alias`, and `batch`
+- Extended `TwilioEmail` (SendGrid v3) with Marketing Contacts (`upsertContacts`, `searchContacts`, `deleteContacts`), Lists, Templates, Bounces, and Global Unsubscribes
+- Added pure-Dart `TwilioAccessToken` (HS256 JWTs with Video/Voice/Chat/Sync/TaskRouter grants) and `TwilioWebhookVerifier` (`X-Twilio-Signature` validation)
+- Improved `LogHelper` with `configure(...)`, `redact(...)`, and HTTP/API error telemetry in `NetworkHelper` and `NetworkRepository`
+- Split documentation into focused `doc/*.md` guides linked from `README.md`, improved `CONTRIBUTING.md`, and added unit tests in `test/v2_1_features_test.dart`
+
 ## [2.0.0] 2026-12-25
 
 - **Major release**: Expanded coverage across Twilio REST APIs
