@@ -5,6 +5,8 @@ class RequestUtils {
   static const String _messagesVersion = '2010-04-01';
   static const String _verifyVersion = 'v2';
   static const String _verifyBaseUri = "https://verify.twilio.com";
+  static const String _sendGridEmailUrl =
+      "https://api.sendgrid.com/v3/mail/send";
 
   static String get messagesBaseUri => _messagesBaseUri;
 
@@ -40,6 +42,10 @@ class RequestUtils {
     return '$_messagesBaseUri/$_messagesVersion/Accounts/$encodedAccountSid/Messages/$encodedMessageSid.json';
   }
 
+  static String generateSendGridEmailUrl() {
+    return _sendGridEmailUrl;
+  }
+
   static String generateAuthString(String accountSid, String authToken) {
     return '$accountSid:$authToken';
   }
@@ -49,5 +55,13 @@ class RequestUtils {
     final base64Str = base64.encode(bytes);
     return Map.unmodifiable(
         {'Authorization': 'Basic $base64Str', 'Accept': 'application/json'});
+  }
+
+  static Map<String, String> generateBearerJsonHeaders(String apiKey) {
+    return Map.unmodifiable({
+      'Authorization': 'Bearer $apiKey',
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    });
   }
 }

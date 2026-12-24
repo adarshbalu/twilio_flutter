@@ -21,7 +21,7 @@ class NetworkHelper {
   static Future<http.Response> handleNetworkRequest(
       {required String url,
       required Map<String, String> headers,
-      Map<String, dynamic>? body,
+      Object? body,
       required RequestType requestType}) {
     if (requestType == RequestType.GET) {
       return getRequest(url, headers);
@@ -48,8 +48,8 @@ class NetworkHelper {
     }
   }
 
-  static Future<http.Response> createRequest(String url,
-      Map<String, String> headers, Map<String, dynamic> body) async {
+  static Future<http.Response> createRequest(
+      String url, Map<String, String> headers, Object body) async {
     try {
       final http.Response response = await _client
           .post(Uri.parse(url), headers: headers, body: body)

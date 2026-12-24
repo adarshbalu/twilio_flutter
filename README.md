@@ -15,6 +15,7 @@ This Dart Package can be integrated into any Flutter application to make use of 
 * Cancel Scheduled WhatsApp Message
 * Twilio verification supporting multiple channels
 * Send Messenger Texts
+* Send Emails via Twilio SendGrid
 
 ## Getting Started
 
@@ -63,6 +64,7 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 | **TwilioMessagingService** | Send whatsapp message   | Send WhatsApp message, message will be sent from the service pool or send from custom number |
 | **TwilioMessenger** | Send FB messenger message   | Send FB messenger message |
 | **TwilioMessenger** | Change default Messenger ID | Update the default FB page ID |
+| **TwilioEmail** | Send Email | Send transactional email via Twilio SendGrid |
 
 ---
 
@@ -316,6 +318,34 @@ messageBody: ''
 
 ----
 
+## TwilioEmail features (SendGrid)
+
+Create a new **TwilioEmail** object and initialize with your SendGrid API Key:
+```dart
+final TwilioEmail twilioEmail = TwilioEmail(
+    apiKey: '', // replace with SendGrid API Key
+);
+```
+
+### Send Email
+
+Send a plain-text or HTML email using `sendEmail()` (at least one of `textBody` or `htmlBody` is required):
+
+```dart
+TwilioResponse response = await twilioEmail.sendEmail(
+    fromEmail: 'sender@example.com',
+    fromName: 'Sender Name', // optional
+    toEmail: 'recipient@example.com',
+    toName: 'Recipient Name', // optional
+    subject: 'Hello from Twilio Flutter',
+    textBody: 'Plain text content',
+    htmlBody: '<strong>HTML content</strong>',
+);
+```
+
+
+----
+
 ## TwilioResponse
 
 All the function calls from all the services will return a `TwilioResponse` Object.
@@ -340,7 +370,7 @@ All the function calls from all the services will return a `TwilioResponse` Obje
 - [x] Cancel Scheduled Messages
 - [x] Send message through Facebook Messenger
 - [x] Twilio verification
-- [ ] Email Sending Support
+- [x] Email Sending Support
 - [ ] Update a Message resource
 - [ ] Delete a Message resource
 - [x] Alphanumeric Sender IDs in Messaging Services

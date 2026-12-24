@@ -8,7 +8,7 @@ abstract class NetworkRepository {
   TwilioResponse handleRequest(
       {required http.Response response, required RequestType requestType}) {
     final jsonData = _tryDecodeJson(response.body);
-    if (response.statusCode == 200 || response.statusCode == 201) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
       return TwilioResponse.fromJson(
           metadata: jsonData, responseCode: response.statusCode);
     } else {
