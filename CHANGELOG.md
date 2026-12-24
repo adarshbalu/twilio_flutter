@@ -1,3 +1,7 @@
+## [0.9.1] 2026-12-24
+
+- Release v0.9.1
+
 ## [0.9.0] 2024-06-23
 
 - Send SMS and whatsapp using messaging service
