@@ -19,17 +19,25 @@ class TwilioEmail {
 
   /// Sends an email via Twilio SendGrid.
   ///
-  /// At least one of [textBody] or [htmlBody] must be provided.
+  /// Either [templateId] or at least one of [textBody] or [htmlBody] must be provided.
+  /// Supports optional [cc], [bcc], [replyTo], [attachments], and
+  /// SendGrid Dynamic Templates ([templateId], [dynamicTemplateData]).
   /// Returns [TwilioResponse] with `responseCode == 202` and
   /// `ResponseState.SUCCESS` when accepted by SendGrid.
   Future<TwilioResponse> sendEmail({
     required String fromEmail,
     required String toEmail,
-    required String subject,
+    String? subject,
     String? textBody,
     String? htmlBody,
     String? fromName,
     String? toName,
+    List<String>? cc,
+    List<String>? bcc,
+    String? replyTo,
+    List<Map<String, dynamic>>? attachments,
+    String? templateId,
+    Map<String, dynamic>? dynamicTemplateData,
   }) async {
     return await _emailService.sendEmail(
       headers: _headers,
@@ -40,6 +48,12 @@ class TwilioEmail {
       htmlBody: htmlBody,
       fromName: fromName,
       toName: toName,
+      cc: cc,
+      bcc: bcc,
+      replyTo: replyTo,
+      attachments: attachments,
+      templateId: templateId,
+      dynamicTemplateData: dynamicTemplateData,
     );
   }
 }

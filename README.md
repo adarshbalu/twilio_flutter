@@ -5,17 +5,20 @@ This Dart Package can be integrated into any Flutter application to make use of 
 
 ## Features
 
-* Send SMS programmatically
-* Get all SMS related to a Twilio account
-* Get more info on each SMS sent from a Twilio account
-* Send WhatsApp messages programmatically
+* Send SMS & MMS programmatically (with optional `mediaUrl`, `statusCallback`, `validityPeriod`)
+* Get all SMS related to a Twilio account (with filtering & pagination)
+* Get, redact, or delete individual SMS resources
+* Send WhatsApp messages programmatically (text, media, and Content Templates)
 * Send Scheduled SMS
 * Cancel Scheduled SMS
 * Send Scheduled WhatsApp message
 * Cancel Scheduled WhatsApp Message
-* Twilio verification supporting multiple channels
+* Manage Messaging Services & sender pools (phone numbers and alphanumeric senders)
+* Twilio verification supporting multiple channels (SMS, WhatsApp, Call, Email)
+* Look up phone number metadata via Twilio Lookup v2
+* Initiate and manage Programmable Voice calls
 * Send Messenger Texts
-* Send Emails via Twilio SendGrid
+* Send Emails via Twilio SendGrid (text, HTML, CC/BCC, attachments, and Dynamic Templates)
 
 ## Getting Started
 
@@ -30,7 +33,7 @@ To use this package :
 dependencies:
   flutter:
     sdk: flutter
-  twilio_flutter: ^1.0.0
+  twilio_flutter: ^1.1.0
 ```
 
 ## How to use
@@ -50,23 +53,27 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 
 | Service                | Feature                           | Feature info                                  |
 |------------------------|-----------------------------------|-----------------------------------------------|
-| **TwilioFlutter**          | Send SMS                          | Send SMS to mobile number using Twilio number                     |
+| **TwilioFlutter**          | Send SMS / MMS                    | Send SMS or MMS to a mobile number using a Twilio number         |
 | **TwilioFlutter**          | Send WhatsApp message             | Send whatsApp message to any number  from assigned Twilio number          |
-| **TwilioFlutter**          | Get SMS list                      | Get all SMS from the account                  |
+| **TwilioFlutter**          | Get SMS list                      | Get all SMS from the account (supports filtering and pagination) |
 | **TwilioFlutter**          | Get SMS details                   | Get all data related to a single SMS resource |
+| **TwilioFlutter**          | Redact / Delete SMS               | Redact message body (`redactSMS`) or delete a message (`deleteSMS`) |
 | **TwilioFlutter**          | Create verification service       | Create a Twilio Verify service |
-| **TwilioFlutter**          | Send verification code            | Send verification code via SMS, WhatsApp, or Call |
-| **TwilioFlutter**          | Verify code                       | Check verification code for a recipient |
+| **TwilioFlutter**          | Send verification code            | Send verification code via SMS, WhatsApp, Call, or Email |
+| **TwilioFlutter**          | Verify / Cancel code              | Check a verification code (`verifyCode`) or cancel a pending verification (`cancelVerification`) |
 | **TwilioFlutter**          | Change default Twilio number      | Update the default Twilio number |
 | **TwilioMessagingService** | Send scheduled SMS                | Send SMS messages according to a time set, message will be sent from the service pool or send from custom number    |
 | **TwilioMessagingService** | Cancel scheduled SMS              | Cancel scheduled SMS message                  |
 | **TwilioMessagingService** | Send scheduled whatsapp message   | Send WhatsApp message according to a time set, message will be sent from the service pool  or send from custom number|
 | **TwilioMessagingService** | Cancel scheduled whatsapp message | Cancel a scheduled whatsapp message           |
-| **TwilioMessagingService** | Send SMS                | Send SMS message using messaging service, message will be sent from the service pool or send from custom number    |
+| **TwilioMessagingService** | Send SMS / MMS            | Send SMS/MMS message using messaging service, from the service pool or a custom number |
 | **TwilioMessagingService** | Send whatsapp message   | Send WhatsApp message, message will be sent from the service pool or send from custom number |
+| **TwilioMessagingService** | Manage Messaging Services | Create, list, fetch, update, delete services and manage phone numbers / alpha senders |
+| **TwilioLookup**           | Phone number lookup       | Validate and inspect phone numbers via Twilio Lookup v2 |
+| **TwilioVoice**            | Programmable Voice calls  | Make, list, fetch, and update/hang up calls |
 | **TwilioMessenger** | Send FB messenger message   | Send FB messenger message |
 | **TwilioMessenger** | Change default Messenger ID | Update the default FB page ID |
-| **TwilioEmail** | Send Email | Send transactional email via Twilio SendGrid |
+| **TwilioEmail** | Send Email | Send transactional email via Twilio SendGrid (text, HTML, CC/BCC, attachments, templates) |
 
 ---
 
@@ -88,11 +95,14 @@ The following are the SMS related features in **TwilioFlutter**.
 
 `twilioFlutter.sendSMS()` can be used to send SMS with required message body to any mobile number by providing the number and proper country code.
 
-| parameter   | type   | mandatory | remarks                                                                                     |
-| ----------- | ------ | --------- | ------------------------------------------------------------------------------------------- |
-| toNumber    | String | Yes       | The number to which the message has to sent to, should be a mobile number with country code |
-| messageBody | String | Yes       | The body of the SMS message                                                                 |
-| fromNumber  | String | No        | A custom Twilio number or Alphanumeric Sender ID (up to 11 characters)                      |
+| parameter      | type   | mandatory | remarks                                                                                     |
+| -------------- | ------ | --------- | ------------------------------------------------------------------------------------------- |
+| toNumber       | String | Yes       | The number to which the message has to sent to, should be a mobile number with country code |
+| messageBody    | String | Yes       | The body of the SMS message                                                                 |
+| fromNumber     | String | No        | A custom Twilio number or Alphanumeric Sender ID (up to 11 characters)                      |
+| mediaUrl       | String | No        | URL of a media attachment to send as MMS                                                    |
+| statusCallback | String | No        | Webhook URL for delivery status updates                                                     |
+| validityPeriod | int    | No        | Time in seconds (1–36000) the message can remain in Twilio's queue                          |
 
 
 - Use sendSMS with the recipient number and message body using the default `twilioNumber`.
@@ -160,8 +170,9 @@ Currently supported channels are:
 - SMS
 - WHATSAPP
 - CALL
+- EMAIL
 
-Recipient: can be mobile number, email etc depending on channel.
+Recipient: can be mobile number or email depending on channel. Optional `locale` and `customFriendlyName` parameters are also supported.
 
 #### Verify code
 
@@ -175,6 +186,17 @@ code: ''
 ```
 This method returns `TwilioResponse` with `responseState == ResponseState.SUCCESS` when
 `metadata['status']` is "**approved**", and `ResponseState.FAILED` otherwise (e.g. wrong or expired code).
+
+#### Cancel verification
+
+To cancel a pending verification use `cancelVerification()`:
+
+```dart
+TwilioResponse response = await twilioFlutter.cancelVerification(
+  verificationServiceId: 'VA...',
+  verificationSid: 'VE...',
+);
+```
 
 
 ### Common
@@ -194,6 +216,13 @@ The `twilioFlutter.getSMS()` can be used to view the details of a single SMS mes
 ```dart
 
 final TwilioResponse response = await twilioFlutter.getSMS(String messageSID); //Use message sid from the individual messages.
+```
+
+#### Redact or Delete a Message
+
+```dart
+await twilioFlutter.redactSMS('SM...'); // Sets message Body to ""
+await twilioFlutter.deleteSMS('SM...'); // Deletes the message resource (204 No Content)
 ```
 
 #### Change Twilio Number
@@ -331,7 +360,7 @@ final TwilioEmail twilioEmail = TwilioEmail(
 
 ### Send Email
 
-Send a plain-text or HTML email using `sendEmail()` (at least one of `textBody` or `htmlBody` is required):
+Send a plain-text, HTML, or SendGrid Dynamic Template email using `sendEmail()` (at least one of `templateId`, `textBody`, or `htmlBody` is required; supports `cc`, `bcc`, `replyTo`, `attachments`, and `dynamicTemplateData`):
 
 ```dart
 TwilioResponse response = await twilioEmail.sendEmail(
@@ -342,6 +371,39 @@ TwilioResponse response = await twilioEmail.sendEmail(
     subject: 'Hello from Twilio Flutter',
     textBody: 'Plain text content',
     htmlBody: '<strong>HTML content</strong>',
+);
+```
+
+----
+
+## TwilioLookup features
+
+```dart
+final TwilioLookup twilioLookup = TwilioLookup(
+    accountSid: '',
+    authToken: '',
+);
+
+TwilioResponse response = await twilioLookup.lookupPhoneNumber(
+    phoneNumber: '+15551234567',
+    fields: ['line_type_intelligence'], // optional
+);
+```
+
+----
+
+## TwilioVoice features
+
+```dart
+final TwilioVoice twilioVoice = TwilioVoice(
+    accountSid: '',
+    authToken: '',
+    twilioNumber: '+15550000000',
+);
+
+TwilioResponse call = await twilioVoice.makeCall(
+    toNumber: '+15559998888',
+    twiml: '<Response><Say>Hello from Twilio Flutter</Say></Response>',
 );
 ```
 
@@ -374,9 +436,9 @@ All the function calls from all the services will return a `TwilioResponse` Obje
 - ✅ Twilio verification
 - ✅ Email Sending Support
 - ✅ Alphanumeric Sender IDs in Messaging Services
-- ⬜ Update a Message resource
-- ⬜ Delete a Message resource
-- ⬜ More Support for Messaging Service
+- ✅ Update a Message resource
+- ✅ Delete a Message resource
+- ✅ More Support for Messaging Service
 
 
 ## Supported Platforms

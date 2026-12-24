@@ -6,10 +6,16 @@ abstract class TwilioEmailRepository extends NetworkRepository {
     required Map<String, String> headers,
     required String fromEmail,
     required String toEmail,
-    required String subject,
+    String? subject,
     String? textBody,
     String? htmlBody,
     String? fromName,
     String? toName,
+    List<String>? cc,
+    List<String>? bcc,
+    String? replyTo,
+    List<Map<String, dynamic>>? attachments,
+    String? templateId,
+    Map<String, dynamic>? dynamicTemplateData,
   });
 }

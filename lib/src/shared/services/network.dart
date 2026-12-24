@@ -29,6 +29,8 @@ class NetworkHelper {
       if (body != null) {
         return createRequest(url, headers, body);
       }
+    } else if (requestType == RequestType.DELETE) {
+      return deleteRequest(url, headers);
     }
     throw HttpCallException(
         message: 'Invalid request', errorData: ErrorData.getGenericErrorData());
@@ -58,6 +60,20 @@ class NetworkHelper {
     } on Exception catch (e) {
       throw HttpCallException(
           message: e.toString(), errorData: ErrorData.generateFromException(e));
+    }
+  }
+
+  static Future<http.Response> deleteRequest(
+      String url, Map<String, String> headers) async {
+    try {
+      final http.Response response = await _client
+          .delete(Uri.parse(url), headers: headers)
+          .timeout(_requestTimeout);
+      return response;
+    } on Exception catch (e) {
+      throw HttpCallException(
+          message: '(Twilio API) Error in DELETE request',
+          errorData: ErrorData.generateFromException(e));
     }
   }
 }

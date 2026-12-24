@@ -1,3 +1,13 @@
+## [1.1.0] 2026-12-25
+
+- Added `deleteSMS` and `redactSMS` on `TwilioFlutter`
+- Added optional `mediaUrl` (MMS), `statusCallback`, and `validityPeriod` to SMS methods, plus `to`, `from`, `dateSent`, and `pageToken` filters on `getSmsList`
+- Added `VerificationChannel.EMAIL`, `locale`, `customFriendlyName`, and `cancelVerification` to Twilio Verify
+- Added `cc`, `bcc`, `replyTo`, `attachments`, `templateId`, and `dynamicTemplateData` to `TwilioEmail.sendEmail`
+- Added Messaging Services management (`createService`, `listServices`, `fetchService`, `updateService`, `deleteService`, phone numbers, and alpha senders) on `TwilioMessagingService`
+- Added `TwilioLookup` (Twilio Lookup v2) and `TwilioVoice` (Programmable Voice REST API)
+- Updated `README.md` and added unit tests for all new features
+
 ## [1.0.4] 2026-12-25
 
 - Fix dartdoc library and unresolved reference warnings (0 Pana warnings)

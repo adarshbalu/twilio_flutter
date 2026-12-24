@@ -53,6 +53,9 @@ class TwilioFlutter {
   ///	 [messageBody] : The content of the message to be sent.
   /// [fromNumber] : Optional, use to send from another Twilio number or an
   ///   Alphanumeric Sender ID (up to 11 alphanumeric characters).
+  /// [mediaUrl] : Optional URL of a media attachment to send as MMS.
+  /// [statusCallback] : Optional webhook URL for delivery status updates.
+  /// [validityPeriod] : Optional time in seconds (1–36000) the message can remain in Twilio's queue.
   ///	Method called to send text messages to the specified phone number with given content.
   ///
   /// Returns [TwilioResponse]
@@ -60,15 +63,22 @@ class TwilioFlutter {
   ///
   ///	For more status codes refer
   /// * https://www.twilio.com/docs/api/errors
-  Future<TwilioResponse> sendSMS(
-      {required String toNumber,
-      required String messageBody,
-      String? fromNumber}) async {
+  Future<TwilioResponse> sendSMS({
+    required String toNumber,
+    required String messageBody,
+    String? fromNumber,
+    String? mediaUrl,
+    String? statusCallback,
+    int? validityPeriod,
+  }) async {
     return await _smsService.sendSMS(
         toNumber: toNumber,
         messageBody: messageBody,
         twilioCreds: _twilioCreds,
-        fromNumber: fromNumber);
+        fromNumber: fromNumber,
+        mediaUrl: mediaUrl,
+        statusCallback: statusCallback,
+        validityPeriod: validityPeriod);
   }
 
   /// changeDefaultTwilioNumber
@@ -78,12 +88,23 @@ class TwilioFlutter {
   }
 
   /// getSmsList
-  /// Get all messages associated with your account
-  /// Pass [pageSize] to get specific page sizes.
-  /// [pageSize] value defaults to 20
-  Future<TwilioResponse> getSmsList({String? pageSize}) async {
+  /// Get all messages associated with your account.
+  /// Pass [pageSize] to get specific page sizes (defaults to 20).
+  /// Optionally filter by [to], [from], [dateSent] (YYYY-MM-DD), or paginate with [pageToken].
+  Future<TwilioResponse> getSmsList({
+    String? pageSize,
+    String? to,
+    String? from,
+    String? dateSent,
+    String? pageToken,
+  }) async {
     return await _smsService.getSmsList(
-        pageSize: pageSize, twilioCreds: _twilioCreds);
+        pageSize: pageSize,
+        twilioCreds: _twilioCreds,
+        to: to,
+        from: from,
+        dateSent: dateSent,
+        pageToken: pageToken);
   }
 
   /// getSMS
@@ -92,6 +113,20 @@ class TwilioFlutter {
   Future<TwilioResponse> getSMS(String messageSid) async {
     return await _smsService.getSmsData(
         messageSID: messageSid, twilioCreds: _twilioCreds);
+  }
+
+  /// Deletes a message resource identified by [messageSid].
+  /// Returns [TwilioResponse] with `responseCode == 204` on success.
+  Future<TwilioResponse> deleteSMS(String messageSid) async {
+    return await _smsService.deleteSMS(
+        messageSid: messageSid, twilioCreds: _twilioCreds);
+  }
+
+  /// Redacts the body of a message resource identified by [messageSid]
+  /// by setting its `Body` to an empty string.
+  Future<TwilioResponse> redactSMS(String messageSid) async {
+    return await _smsService.redactSMS(
+        messageSid: messageSid, twilioCreds: _twilioCreds);
   }
 
   ///	sendWhatsApp
@@ -140,21 +175,28 @@ class TwilioFlutter {
   }
 
   ///	sendVerificationCode
-  ///	 [verificationChannel] : Channel for verification (sms, whatsapp, or call)
-  /// [recipient]: Recipient address, can be mobile number, email etc depending on channel
+  ///	 [verificationChannel] : Channel for verification (sms, whatsapp, call, or email)
+  /// [recipient]: Recipient address (phone number or email depending on channel)
   /// [verificationServiceId] : Verification service sid of the service
+  /// [locale] : Optional BCP-47 locale tag for the verification message
+  /// [customFriendlyName] : Optional custom friendly name shown in the message
   ///
   ///	For status codes refer
   /// * https://www.twilio.com/docs/api/errors
-  Future<TwilioResponse> sendVerificationCode(
-      {required String verificationServiceId,
-      required String recipient,
-      required VerificationChannel verificationChannel}) async {
+  Future<TwilioResponse> sendVerificationCode({
+    required String verificationServiceId,
+    required String recipient,
+    required VerificationChannel verificationChannel,
+    String? locale,
+    String? customFriendlyName,
+  }) async {
     return await _twilioVerifyService.sendVerificationCode(
         recipient: recipient,
         twilioCreds: _twilioCreds,
         verificationChannel: verificationChannel,
-        verificationServiceId: verificationServiceId);
+        verificationServiceId: verificationServiceId,
+        locale: locale,
+        customFriendlyName: customFriendlyName);
   }
 
   ///	verifyCode
@@ -174,5 +216,18 @@ class TwilioFlutter {
         twilioCreds: _twilioCreds,
         code: code,
         verificationServiceId: verificationServiceId);
+  }
+
+  /// Cancels a pending verification identified by [verificationSid] under
+  /// [verificationServiceId].
+  Future<TwilioResponse> cancelVerification({
+    required String verificationServiceId,
+    required String verificationSid,
+  }) async {
+    return await _twilioVerifyService.cancelVerification(
+      twilioCreds: _twilioCreds,
+      verificationServiceId: verificationServiceId,
+      verificationSid: verificationSid,
+    );
   }
 }

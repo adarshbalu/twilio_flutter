@@ -20,18 +20,25 @@ class TwilioEmailServiceImpl extends TwilioEmailService {
     required Map<String, String> headers,
     required String fromEmail,
     required String toEmail,
-    required String subject,
+    String? subject,
     String? textBody,
     String? htmlBody,
     String? fromName,
     String? toName,
+    List<String>? cc,
+    List<String>? bcc,
+    String? replyTo,
+    List<Map<String, dynamic>>? attachments,
+    String? templateId,
+    Map<String, dynamic>? dynamicTemplateData,
   }) async {
     try {
       final hasText = textBody != null && textBody.isNotEmpty;
       final hasHtml = htmlBody != null && htmlBody.isNotEmpty;
-      if (!hasText && !hasHtml) {
+      final hasTemplate = templateId != null && templateId.isNotEmpty;
+      if (!hasTemplate && !hasText && !hasHtml) {
         throw const FormatException(
-            'Either textBody or htmlBody must be provided');
+            'Either templateId, textBody, or htmlBody must be provided');
       }
       logger.info("Email sending initiated");
       return await _emailRepository.sendEmail(
@@ -43,6 +50,12 @@ class TwilioEmailServiceImpl extends TwilioEmailService {
         htmlBody: htmlBody,
         fromName: fromName,
         toName: toName,
+        cc: cc,
+        bcc: bcc,
+        replyTo: replyTo,
+        attachments: attachments,
+        templateId: templateId,
+        dynamicTemplateData: dynamicTemplateData,
       );
     } on HttpCallException catch (e, st) {
       logger.warning("Failed to send email", e, st);

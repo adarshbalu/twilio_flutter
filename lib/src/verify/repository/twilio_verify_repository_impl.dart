@@ -27,13 +27,25 @@ class TwilioVerifyRepositoryImpl extends TwilioVerifyRepository {
   }
 
   @override
-  Future<TwilioResponse> sendVerificationCode(
-      {required TwilioCreds twilioCreds,
-      required String verificationServiceId,
-      required String recipient,
-      required String verificationChannel}) async {
+  Future<TwilioResponse> sendVerificationCode({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String recipient,
+    required String verificationChannel,
+    String? locale,
+    String? customFriendlyName,
+  }) async {
     final headers = twilioCreds.headers;
-    final body = {'To': recipient, 'Channel': verificationChannel};
+    final body = <String, String>{
+      'To': recipient,
+      'Channel': verificationChannel,
+    };
+    if (locale != null && locale.isNotEmpty) {
+      body['Locale'] = locale;
+    }
+    if (customFriendlyName != null && customFriendlyName.isNotEmpty) {
+      body['CustomFriendlyName'] = customFriendlyName;
+    }
     final String url =
         RequestUtils.generateSendVerifyCodeUrl(verificationServiceId);
     final http.Response response = await NetworkHelper.handleNetworkRequest(
@@ -74,5 +86,23 @@ class TwilioVerifyRepositoryImpl extends TwilioVerifyRepository {
       }
     }
     return twilioResponse;
+  }
+
+  @override
+  Future<TwilioResponse> cancelVerification({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String verificationSid,
+  }) async {
+    final String url = RequestUtils.generateCancelVerifyUrl(
+        verificationServiceId, verificationSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: url,
+      headers: twilioCreds.headers,
+      body: {'Status': 'canceled'},
+      requestType: RequestType.POST,
+    );
+    logger.info("Verification [$verificationSid] canceled");
+    return handleRequest(response: response, requestType: RequestType.POST);
   }
 }
