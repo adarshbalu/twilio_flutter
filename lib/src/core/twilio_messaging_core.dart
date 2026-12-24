@@ -46,12 +46,14 @@ class TwilioMessagingService {
   Future<TwilioResponse> sendScheduledSms(
       {required String toNumber,
       required String messageBody,
-      required String sendAt}) async {
+      required String sendAt,
+      String? fromNumber}) async {
     return await _smsService.sendScheduledSms(
         toNumber: toNumber,
         messageBody: messageBody,
         twilioCreds: _twilioCreds,
-        sendAt: sendAt);
+        sendAt: sendAt,
+        fromNumber: fromNumber);
   }
 
   ///	sendSms
@@ -110,12 +112,14 @@ class TwilioMessagingService {
   Future<TwilioResponse> sendScheduledWhatsAppMessage(
       {required String toNumber,
       required String messageBody,
-      required String sendAt}) async {
+      required String sendAt,
+      String? fromNumber}) async {
     return await _whatsAppService.sendScheduledWhatsAppMessage(
         toNumber: toNumber,
         messageBody: messageBody,
         twilioCreds: _twilioCreds,
-        sendAt: sendAt);
+        sendAt: sendAt,
+        fromNumber: fromNumber);
   }
 
   ///	cancelScheduledSms

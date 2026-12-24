@@ -6,13 +6,15 @@ abstract class TwilioWhatsAppService {
   Future<TwilioResponse> sendWhatsAppMessage(
       {required String toNumber,
       required String messageBody,
-      required TwilioCreds twilioCreds});
+      required TwilioCreds twilioCreds,
+      String? fromNumber});
 
   Future<TwilioResponse> sendScheduledWhatsAppMessage(
       {required String toNumber,
       required String messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
-      required String sendAt});
+      required String sendAt,
+      String? fromNumber});
 
   Future<TwilioResponse> cancelScheduledWhatsAppMessage({
     required String messageSid,

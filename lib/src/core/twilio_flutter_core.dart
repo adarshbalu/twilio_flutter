@@ -94,6 +94,7 @@ class TwilioFlutter {
   ///	sendWhatsApp
   ///	 [toNumber] : The number to which whatsapp message has to be sent.
   ///	 [messageBody] : The content of the message to be sent.
+  /// [fromNumber] : Optional, use to send from another Twilio WhatsApp number
   ///
   ///	Method called to send whatsapp messages to the specified phone number with given content.
   ///
@@ -103,11 +104,14 @@ class TwilioFlutter {
   ///	For more status codes refer
   /// * https://www.twilio.com/docs/api/errors
   Future<TwilioResponse> sendWhatsApp(
-      {required String toNumber, required String messageBody}) async {
+      {required String toNumber,
+      required String messageBody,
+      String? fromNumber}) async {
     return await _whatsAppService.sendWhatsAppMessage(
         toNumber: toNumber,
         messageBody: messageBody,
-        twilioCreds: _twilioCreds);
+        twilioCreds: _twilioCreds,
+        fromNumber: fromNumber);
   }
 
   ///	createVerificationService

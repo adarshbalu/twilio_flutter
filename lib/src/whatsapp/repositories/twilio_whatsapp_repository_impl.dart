@@ -54,6 +54,9 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
       'MessagingServiceSid': twilioCreds.messagingServiceSid,
       'SendAt': sendAt
     };
+    if (fromNumber != null) {
+      body['From'] = 'whatsapp:' + fromNumber;
+    }
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: twilioCreds.url,
         headers: headers,
