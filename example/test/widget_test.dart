@@ -220,8 +220,8 @@ void main() {
     // Offline Webhook Verifier
     final verifier = TwilioWebhookVerifier(authToken: 'test_auth_token');
     final sig = verifier.computeSignature(
-      url: 'https://example.com/twilio/webhook',
-      params: const {'From': '+15550000000', 'Body': 'Hello'},
+      'https://example.com/twilio/webhook',
+      const {'From': '+15550000000', 'Body': 'Hello'},
     );
     await tester.ensureVisible(
       find.widgetWithText(TextField, 'X-Twilio-Signature Header'),
