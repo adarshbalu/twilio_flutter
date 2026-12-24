@@ -1,0 +1,31 @@
+name: CI & Dry Run
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - prod
+
+jobs:
+  test-and-dry-run:
+    if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Analyze code
+        run: dart analyze lib test
+
+      - name: Run unit tests
+        run: dart test
+
+      - name: Pub publish dry run
+        run: dart pub publish --dry-run
