@@ -28,8 +28,7 @@ class TwilioMessengerRepositoryImpl extends TwilioMessengerRepository {
         headers: headers,
         body: body,
         requestType: RequestType.POST);
-    logger
-        .info("Messenger text Sent to [$recipientIdentifier] - [$messageBody]");
+    logger.info("Messenger text sent");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
 }

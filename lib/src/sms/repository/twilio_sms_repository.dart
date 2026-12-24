@@ -33,16 +33,4 @@ abstract class TwilioSmsRepository extends NetworkRepository {
       required String messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
       String? fromNumber});
-
-  Future<int> deleteMessage(
-      {required String messageSID, required TwilioCreds twilioCreds});
-
-  Future<TwilioResponse> smsListFilterByTimePeriod(
-      {required String pageSize, required TwilioCreds twilioCreds});
-
-  Future<TwilioResponse> smsListFilterBySentBefore(
-      {required String pageSize, required TwilioCreds twilioCreds});
-
-  Future<TwilioResponse> smsListFilterByDateAndNumbers(
-      {required String pageSize, required TwilioCreds twilioCreds});
 }

@@ -42,7 +42,7 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
       required String recipient,
       required VerificationChannel verificationChannel}) async {
     try {
-      logger.info("Verification code sending initiated: [$recipient]");
+      logger.info("Verification code sending initiated");
       return await _twilioVerifyRepository.sendVerificationCode(
           twilioCreds: twilioCreds,
           recipient: recipient,
@@ -65,7 +65,7 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
       required String recipient,
       required String code}) async {
     try {
-      logger.info("Verification code checking initiated: [$recipient]");
+      logger.info("Verification code checking initiated");
       return await _twilioVerifyRepository.verifyCode(
           twilioCreds: twilioCreds,
           recipient: recipient,

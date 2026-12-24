@@ -3,7 +3,6 @@ import 'package:twilio_flutter/src/shared/dto/twilio_messaging_service_creds.dar
 import 'package:twilio_flutter/src/shared/dto/twilio_response.dart';
 import 'package:twilio_flutter/src/shared/enums/request_type.dart';
 import 'package:twilio_flutter/src/shared/services/network.dart';
-import 'package:twilio_flutter/src/shared/services/service_locator.dart';
 import 'package:twilio_flutter/src/shared/utils/log_helper.dart';
 import 'package:twilio_flutter/src/shared/utils/request_utils.dart';
 
@@ -11,12 +10,6 @@ import '../../shared/dto/twilio_creds.dart';
 import 'twilio_sms_repository.dart';
 
 class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
-  late http.Client client;
-
-  TwilioSMSRepositoryImpl() {
-    client = locator.get<http.Client>(instanceName: "http.client");
-  }
-
   final logger = LogHelper(className: 'TwilioSMSRepositoryImpl');
 
   @override
@@ -35,7 +28,7 @@ class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
     final String url = RequestUtils.generateMessagesUrl(twilioCreds.accountSid);
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, body: body, requestType: RequestType.POST);
-    logger.info("SMS Sent to [$toNumber] - [$messageBody]");
+    logger.info("SMS Sent");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
 
@@ -88,7 +81,7 @@ class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
         headers: headers,
         body: body,
         requestType: RequestType.POST);
-    logger.info("SMS Scheduled at [$sendAt] to [$toNumber] - [$messageBody]");
+    logger.info("SMS Scheduled at [$sendAt]");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
 
@@ -126,34 +119,7 @@ class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
         headers: headers,
         body: body,
         requestType: RequestType.POST);
-    logger.info("SMS Sent to [$toNumber] - [$messageBody]");
+    logger.info("SMS Sent");
     return handleRequest(response: response, requestType: RequestType.POST);
-  }
-
-  @override
-  Future<int> deleteMessage({String? messageSID, TwilioCreds? twilioCreds}) {
-    // TODO: implement deleteMessage
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<TwilioResponse> smsListFilterByDateAndNumbers(
-      {String? pageSize, TwilioCreds? twilioCreds}) {
-    // TODO: implement smsListFilterByDateAndNumbers
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<TwilioResponse> smsListFilterBySentBefore(
-      {String? pageSize, TwilioCreds? twilioCreds}) {
-    // TODO: implement smsListFilterBySentBefore
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<TwilioResponse> smsListFilterByTimePeriod(
-      {String? pageSize, TwilioCreds? twilioCreds}) {
-    // TODO: implement smsListFilterByTimePeriod
-    throw UnimplementedError();
   }
 }
