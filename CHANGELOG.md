@@ -1,3 +1,10 @@
+## [2.2.0] 2026-12-25
+
+- **Minor release**: Comprehensive Material 3 Flutter example app integrating all `twilio_flutter` features
+- Rebuilt `example/` into modular feature screens for Messaging (SMS/MMS, WhatsApp, Messenger, Messaging Services), Verify & Security (OTP, TOTP/Push MFA, offline `TwilioAccessToken` JWT generator, offline `TwilioWebhookVerifier`), Voice/Video/Conversations, Email/Content/Lookup, and Platform & Analytics (Account, Studio, Sync, TaskRouter, Monitor, Serverless, Segment)
+- Added `TwilioAppState` with `TwilioClient.withHttpClient` support, `ResponseInspector` for JSON/SID/status inspection, and a live `LogHelper` output sheet
+- Updated `example/test/widget_test.dart` with navigation, mocked SMS, and local JWT tests
+
 ## [2.1.0] 2026-12-25
 
 - **Minor release**: Expanded Twilio, SendGrid, Segment, Security, Docs, and Logging
