@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:twilio_flutter/src/shared/dto/twilio_creds.dart';
 import 'package:twilio_flutter/src/shared/dto/twilio_messaging_service_creds.dart';
@@ -12,19 +14,64 @@ import '../../shared/utils/request_utils.dart';
 class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
   final logger = LogHelper(className: 'TwilioWhatsAppRepositoryImpl');
 
+  Map<String, String> _buildWhatsAppBody({
+    required String toNumber,
+    String? messageBody,
+    String? fromNumber,
+    String? messagingServiceSid,
+    String? sendAt,
+    String? mediaUrl,
+    String? contentSid,
+    Map<String, dynamic>? contentVariables,
+  }) {
+    final body = <String, String>{
+      'To': 'whatsapp:$toNumber',
+    };
+    if (fromNumber != null) {
+      body['From'] = 'whatsapp:$fromNumber';
+    }
+    if (messagingServiceSid != null) {
+      body['MessagingServiceSid'] = messagingServiceSid;
+    }
+    if (sendAt != null) {
+      body['ScheduleType'] = 'fixed';
+      body['SendAt'] = sendAt;
+    }
+    if (messageBody != null && messageBody.isNotEmpty) {
+      body['Body'] = messageBody;
+    }
+    if (mediaUrl != null) {
+      body['MediaUrl'] = mediaUrl;
+    }
+    if (contentSid != null) {
+      body['ContentSid'] = contentSid;
+    }
+    if (contentVariables != null) {
+      body['ContentVariables'] = jsonEncode(contentVariables);
+    }
+    return body;
+  }
+
   @override
   Future<TwilioResponse> sendWhatsAppMessage(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required TwilioCreds twilioCreds,
-      String? fromNumber}) async {
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables}) async {
     final headers = twilioCreds.headers;
-    final String url = RequestUtils.generateMessagesUrl(twilioCreds.accountSid);
-    final body = {
-      'From': 'whatsapp:' + (fromNumber ?? twilioCreds.twilioNumber),
-      'To': 'whatsapp:' + toNumber,
-      'Body': messageBody
-    };
+    final String url =
+        RequestUtils.generateMessagesUrl(twilioCreds.effectiveAccountSid);
+    final body = _buildWhatsAppBody(
+      toNumber: toNumber,
+      messageBody: messageBody,
+      fromNumber: fromNumber ?? twilioCreds.twilioNumber,
+      mediaUrl: mediaUrl,
+      contentSid: contentSid,
+      contentVariables: contentVariables,
+    );
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, body: body, requestType: RequestType.POST);
     logger.info("WhatsApp message sent");
@@ -34,21 +81,24 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
   @override
   Future<TwilioResponse> sendScheduledWhatsAppMessage(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
       required String sendAt,
-      String? fromNumber}) async {
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables}) async {
     final headers = twilioCreds.headers;
-    final body = {
-      'To': 'whatsapp:' + toNumber,
-      'Body': messageBody,
-      'ScheduleType': 'fixed',
-      'MessagingServiceSid': twilioCreds.messagingServiceSid,
-      'SendAt': sendAt
-    };
-    if (fromNumber != null) {
-      body['From'] = 'whatsapp:' + fromNumber;
-    }
+    final body = _buildWhatsAppBody(
+      toNumber: toNumber,
+      messageBody: messageBody,
+      fromNumber: fromNumber,
+      messagingServiceSid: twilioCreds.messagingServiceSid,
+      sendAt: sendAt,
+      mediaUrl: mediaUrl,
+      contentSid: contentSid,
+      contentVariables: contentVariables,
+    );
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: twilioCreds.url,
         headers: headers,
@@ -62,8 +112,8 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
   Future<TwilioResponse> cancelScheduledWhatsAppMessage(
       {required String messageSid,
       required TwilioMessagingServiceCreds twilioCreds}) async {
-    final String url =
-        RequestUtils.generateSpecificSmsUrl(twilioCreds.accountSid, messageSid);
+    final String url = RequestUtils.generateSpecificSmsUrl(
+        twilioCreds.effectiveAccountSid, messageSid);
     final headers = twilioCreds.headers;
     final body = {'Status': 'canceled'};
     final http.Response response = await NetworkHelper.handleNetworkRequest(
@@ -75,18 +125,22 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
   @override
   Future<TwilioResponse> sendWhatsApp(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
-      String? fromNumber}) async {
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables}) async {
     final headers = twilioCreds.headers;
-    final body = {
-      'To': 'whatsapp:' + toNumber,
-      'Body': messageBody,
-      'MessagingServiceSid': twilioCreds.messagingServiceSid,
-    };
-    if (fromNumber != null) {
-      body['From'] = 'whatsapp:' + fromNumber;
-    }
+    final body = _buildWhatsAppBody(
+      toNumber: toNumber,
+      messageBody: messageBody,
+      fromNumber: fromNumber,
+      messagingServiceSid: twilioCreds.messagingServiceSid,
+      mediaUrl: mediaUrl,
+      contentSid: contentSid,
+      contentVariables: contentVariables,
+    );
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: twilioCreds.url,
         headers: headers,

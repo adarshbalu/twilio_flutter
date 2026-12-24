@@ -20,12 +20,15 @@ class TwilioFlutter {
 
   /// Creates a TwilioFlutter object with [accountSid], [authToken], and [twilioNumber].
   /// [accountSid], [authToken], and [twilioNumber] can be found in twilio.com/console.
+  /// Pass [subaccountSid] to scope requests to a subaccount while authenticating
+  /// with master or subaccount credentials.
   ///
   /// [twilioNumber] can later be changed with [changeDefaultTwilioNumber].
   TwilioFlutter(
       {required String accountSid,
       required String authToken,
-      required String twilioNumber}) {
+      required String twilioNumber,
+      String? subaccountSid}) {
     // Register services
     registerServices();
 
@@ -33,7 +36,8 @@ class TwilioFlutter {
     _twilioCreds = TwilioCreds(
         accountSid: accountSid,
         authToken: authToken,
-        twilioNumber: twilioNumber);
+        twilioNumber: twilioNumber,
+        subaccountSid: subaccountSid);
 
     // Initialize all services
     _smsService =
@@ -47,7 +51,8 @@ class TwilioFlutter {
   ///	sendSMS
   ///	 [toNumber] : The number to which text message has to be sent.
   ///	 [messageBody] : The content of the message to be sent.
-  /// [fromNumber] : Optional, use to send from another Twilio number
+  /// [fromNumber] : Optional, use to send from another Twilio number or an
+  ///   Alphanumeric Sender ID (up to 11 alphanumeric characters).
   ///	Method called to send text messages to the specified phone number with given content.
   ///
   /// Returns [TwilioResponse]
@@ -91,8 +96,11 @@ class TwilioFlutter {
 
   ///	sendWhatsApp
   ///	 [toNumber] : The number to which whatsapp message has to be sent.
-  ///	 [messageBody] : The content of the message to be sent.
-  /// [fromNumber] : Optional, use to send from another Twilio WhatsApp number
+  ///	 [messageBody] : The content of the message to be sent (optional when using [contentSid] or [mediaUrl]).
+  /// [fromNumber] : Optional, use to send from another Twilio WhatsApp number.
+  /// [mediaUrl] : Optional URL of a media attachment (image, PDF, etc.).
+  /// [contentSid] : Optional Twilio Content Template SID for approved WhatsApp templates.
+  /// [contentVariables] : Optional template variables map for [contentSid].
   ///
   ///	Method called to send whatsapp messages to the specified phone number with given content.
   ///
@@ -103,13 +111,19 @@ class TwilioFlutter {
   /// * https://www.twilio.com/docs/api/errors
   Future<TwilioResponse> sendWhatsApp(
       {required String toNumber,
-      required String messageBody,
-      String? fromNumber}) async {
+      String? messageBody,
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables}) async {
     return await _whatsAppService.sendWhatsAppMessage(
         toNumber: toNumber,
         messageBody: messageBody,
         twilioCreds: _twilioCreds,
-        fromNumber: fromNumber);
+        fromNumber: fromNumber,
+        mediaUrl: mediaUrl,
+        contentSid: contentSid,
+        contentVariables: contentVariables);
   }
 
   ///	createVerificationService

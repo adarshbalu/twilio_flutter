@@ -6,16 +6,22 @@ import 'package:twilio_flutter/src/shared/services/network_repository.dart';
 abstract class TwilioWhatsAppRepository extends NetworkRepository {
   Future<TwilioResponse> sendWhatsAppMessage(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required TwilioCreds twilioCreds,
-      String? fromNumber});
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables});
 
   Future<TwilioResponse> sendScheduledWhatsAppMessage(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
       required String sendAt,
-      String? fromNumber});
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables});
 
   Future<TwilioResponse> cancelScheduledWhatsAppMessage({
     required String messageSid,
@@ -24,7 +30,10 @@ abstract class TwilioWhatsAppRepository extends NetworkRepository {
 
   Future<TwilioResponse> sendWhatsApp(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
-      String? fromNumber});
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables});
 }
