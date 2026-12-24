@@ -1,5 +1,11 @@
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
+import 'package:twilio_flutter/src/account/repositories/twilio_account_repository.dart';
+import 'package:twilio_flutter/src/account/repositories/twilio_account_repository_impl.dart';
+import 'package:twilio_flutter/src/content/repositories/twilio_content_repository.dart';
+import 'package:twilio_flutter/src/content/repositories/twilio_content_repository_impl.dart';
+import 'package:twilio_flutter/src/conversations/repositories/twilio_conversations_repository.dart';
+import 'package:twilio_flutter/src/conversations/repositories/twilio_conversations_repository_impl.dart';
 import 'package:twilio_flutter/src/email/repositories/twilio_email_repository.dart';
 import 'package:twilio_flutter/src/email/repositories/twilio_email_repository_impl.dart';
 import 'package:twilio_flutter/src/email/services/twilio_email_service.dart';
@@ -15,6 +21,10 @@ import 'package:twilio_flutter/src/messenger/services/twilio_messenger_service_i
 import 'package:twilio_flutter/src/sms/repository/twilio_sms_repository_impl.dart';
 import 'package:twilio_flutter/src/sms/services/twilio_sms_service.dart';
 import 'package:twilio_flutter/src/sms/services/twilio_sms_service_impl.dart';
+import 'package:twilio_flutter/src/studio/repositories/twilio_studio_repository.dart';
+import 'package:twilio_flutter/src/studio/repositories/twilio_studio_repository_impl.dart';
+import 'package:twilio_flutter/src/sync/repositories/twilio_sync_repository.dart';
+import 'package:twilio_flutter/src/sync/repositories/twilio_sync_repository_impl.dart';
 import 'package:twilio_flutter/src/verify/repository/twilio_verify_repository.dart';
 import 'package:twilio_flutter/src/verify/repository/twilio_verify_repository_impl.dart';
 import 'package:twilio_flutter/src/verify/services/twilio_verify_service.dart';
@@ -117,5 +127,39 @@ void registerServices() {
     locator.registerSingleton<TwilioVoiceRepository>(
         TwilioVoiceRepositoryImpl(),
         instanceName: "TwilioVoiceRepositoryImpl");
+  }
+  // Twilio Content
+  if (!locator.isRegistered<TwilioContentRepository>(
+      instanceName: "TwilioContentRepositoryImpl")) {
+    locator.registerSingleton<TwilioContentRepository>(
+        TwilioContentRepositoryImpl(),
+        instanceName: "TwilioContentRepositoryImpl");
+  }
+  // Twilio Conversations
+  if (!locator.isRegistered<TwilioConversationsRepository>(
+      instanceName: "TwilioConversationsRepositoryImpl")) {
+    locator.registerSingleton<TwilioConversationsRepository>(
+        TwilioConversationsRepositoryImpl(),
+        instanceName: "TwilioConversationsRepositoryImpl");
+  }
+  // Twilio Account (Subaccounts, Phone Numbers, Usage)
+  if (!locator.isRegistered<TwilioAccountRepository>(
+      instanceName: "TwilioAccountRepositoryImpl")) {
+    locator.registerSingleton<TwilioAccountRepository>(
+        TwilioAccountRepositoryImpl(),
+        instanceName: "TwilioAccountRepositoryImpl");
+  }
+  // Twilio Studio
+  if (!locator.isRegistered<TwilioStudioRepository>(
+      instanceName: "TwilioStudioRepositoryImpl")) {
+    locator.registerSingleton<TwilioStudioRepository>(
+        TwilioStudioRepositoryImpl(),
+        instanceName: "TwilioStudioRepositoryImpl");
+  }
+  // Twilio Sync
+  if (!locator.isRegistered<TwilioSyncRepository>(
+      instanceName: "TwilioSyncRepositoryImpl")) {
+    locator.registerSingleton<TwilioSyncRepository>(TwilioSyncRepositoryImpl(),
+        instanceName: "TwilioSyncRepositoryImpl");
   }
 }

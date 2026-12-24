@@ -1,3 +1,15 @@
+## [2.0.0] 2026-12-25
+
+- **Major release**: Expanded coverage across Twilio REST APIs
+- Added Message Media (`listMessageMedia`, `getMessageMedia`, `deleteMessageMedia`) and Delivery Feedback (`submitMessageFeedback`) on `TwilioFlutter`
+- Added `TwilioContent` for Twilio Content API (`createContent`, `listContent`, `getContent`, `deleteContent`)
+- Added `TwilioConversations` for Twilio Conversations API (conversations, participants, and messages CRUD)
+- Added `TwilioAccount` for Subaccounts, Available/Incoming Phone Numbers, and Usage Records
+- Added Voice Recordings, Transcriptions, and Conferences (including participant mute/hold/kick) to `TwilioVoice`
+- Added `TwilioStudio` for triggering, listing, fetching, and stopping Studio Flow executions
+- Added `TwilioSync` for Sync Documents, Lists, and Maps
+- Updated `README.md` and added unit tests in `test/v2_features_test.dart`
+
 ## [1.1.0] 2026-12-25
 
 - Added `deleteSMS` and `redactSMS` on `TwilioFlutter`

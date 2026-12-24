@@ -140,6 +140,69 @@ class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
   }
 
   @override
+  Future<TwilioResponse> listMessageMedia({
+    required String messageSid,
+    required TwilioCreds twilioCreds,
+    String? pageSize,
+  }) async {
+    final String url = RequestUtils.generateMessageMediaUrl(
+        twilioCreds.effectiveAccountSid, messageSid,
+        pageSize: pageSize);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: url, headers: twilioCreds.headers, requestType: RequestType.GET);
+    logger.info("Listed media for message [$messageSid]");
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> getMessageMedia({
+    required String messageSid,
+    required String mediaSid,
+    required TwilioCreds twilioCreds,
+  }) async {
+    final String url = RequestUtils.generateSpecificMessageMediaUrl(
+        twilioCreds.effectiveAccountSid, messageSid, mediaSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: url, headers: twilioCreds.headers, requestType: RequestType.GET);
+    logger.info("Fetched media [$mediaSid] for message [$messageSid]");
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> deleteMessageMedia({
+    required String messageSid,
+    required String mediaSid,
+    required TwilioCreds twilioCreds,
+  }) async {
+    final String url = RequestUtils.generateSpecificMessageMediaUrl(
+        twilioCreds.effectiveAccountSid, messageSid, mediaSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: url,
+        headers: twilioCreds.headers,
+        requestType: RequestType.DELETE);
+    logger.info("Deleted media [$mediaSid] for message [$messageSid]");
+    return handleRequest(response: response, requestType: RequestType.DELETE);
+  }
+
+  @override
+  Future<TwilioResponse> submitMessageFeedback({
+    required String messageSid,
+    required TwilioCreds twilioCreds,
+    String outcome = 'confirmed',
+  }) async {
+    final String url = RequestUtils.generateMessageFeedbackUrl(
+        twilioCreds.effectiveAccountSid, messageSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: url,
+      headers: twilioCreds.headers,
+      body: {'Outcome': outcome},
+      requestType: RequestType.POST,
+    );
+    logger.info("Submitted feedback for message [$messageSid]");
+    return handleRequest(response: response, requestType: RequestType.POST);
+  }
+
+  @override
   Future<TwilioResponse> sendScheduledSms({
     required String toNumber,
     required String messageBody,

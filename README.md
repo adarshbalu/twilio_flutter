@@ -7,16 +7,17 @@ This Dart Package can be integrated into any Flutter application to make use of 
 
 * Send SMS & MMS programmatically (with optional `mediaUrl`, `statusCallback`, `validityPeriod`)
 * Get all SMS related to a Twilio account (with filtering & pagination)
-* Get, redact, or delete individual SMS resources
+* Get, redact, or delete individual SMS resources, manage message media, and submit delivery feedback
 * Send WhatsApp messages programmatically (text, media, and Content Templates)
-* Send Scheduled SMS
-* Cancel Scheduled SMS
-* Send Scheduled WhatsApp message
-* Cancel Scheduled WhatsApp Message
+* Create and manage Content Templates via `TwilioContent`
+* Send Scheduled SMS & WhatsApp messages and cancel them
 * Manage Messaging Services & sender pools (phone numbers and alphanumeric senders)
 * Twilio verification supporting multiple channels (SMS, WhatsApp, Call, Email)
 * Look up phone number metadata via Twilio Lookup v2
-* Initiate and manage Programmable Voice calls
+* Initiate and manage Programmable Voice calls, recordings, transcriptions, and conferences
+* Manage multi-party Conversations (`TwilioConversations`)
+* Manage Subaccounts, Phone Numbers, and Usage Records (`TwilioAccount`)
+* Trigger and manage Twilio Studio Flows (`TwilioStudio`) and Sync Documents/Lists/Maps (`TwilioSync`)
 * Send Messenger Texts
 * Send Emails via Twilio SendGrid (text, HTML, CC/BCC, attachments, and Dynamic Templates)
 
@@ -33,7 +34,7 @@ To use this package :
 dependencies:
   flutter:
     sdk: flutter
-  twilio_flutter: ^1.1.0
+  twilio_flutter: ^2.0.0
 ```
 
 ## How to use
@@ -51,6 +52,21 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 
 ## Features and service list
 
+Use `TwilioClient` as a single unified entry point for all services, or instantiate individual classes standalone:
+
+```dart
+final twilio = TwilioClient(
+  accountSid: '',
+  authToken: '',
+  twilioNumber: '', // optional
+);
+
+final res = await twilio.sms.sendSMS(toNumber: '+15559998888', messageBody: 'Hi');
+if (res.isSuccess) {
+  print('Sent SID: ${res.sid}');
+}
+```
+
 | Service                | Feature                           | Feature info                                  |
 |------------------------|-----------------------------------|-----------------------------------------------|
 | **TwilioFlutter**          | Send SMS / MMS                    | Send SMS or MMS to a mobile number using a Twilio number         |
@@ -58,6 +74,7 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 | **TwilioFlutter**          | Get SMS list                      | Get all SMS from the account (supports filtering and pagination) |
 | **TwilioFlutter**          | Get SMS details                   | Get all data related to a single SMS resource |
 | **TwilioFlutter**          | Redact / Delete SMS               | Redact message body (`redactSMS`) or delete a message (`deleteSMS`) |
+| **TwilioFlutter**          | Media & Feedback                  | List/get/delete message media and submit delivery feedback |
 | **TwilioFlutter**          | Create verification service       | Create a Twilio Verify service |
 | **TwilioFlutter**          | Send verification code            | Send verification code via SMS, WhatsApp, Call, or Email |
 | **TwilioFlutter**          | Verify / Cancel code              | Check a verification code (`verifyCode`) or cancel a pending verification (`cancelVerification`) |
@@ -69,8 +86,13 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 | **TwilioMessagingService** | Send SMS / MMS            | Send SMS/MMS message using messaging service, from the service pool or a custom number |
 | **TwilioMessagingService** | Send whatsapp message   | Send WhatsApp message, message will be sent from the service pool or send from custom number |
 | **TwilioMessagingService** | Manage Messaging Services | Create, list, fetch, update, delete services and manage phone numbers / alpha senders |
+| **TwilioContent**          | Content Templates         | Create, list, fetch, and delete Twilio Content API templates |
+| **TwilioConversations**    | Conversations API         | Create/manage conversations, participants, and messages |
+| **TwilioAccount**          | Account & Numbers         | Manage subaccounts, search/buy/update/release phone numbers, and query usage |
 | **TwilioLookup**           | Phone number lookup       | Validate and inspect phone numbers via Twilio Lookup v2 |
-| **TwilioVoice**            | Programmable Voice calls  | Make, list, fetch, and update/hang up calls |
+| **TwilioVoice**            | Voice, Recordings & Conf  | Make/manage calls, recordings, transcriptions, and conferences |
+| **TwilioStudio**           | Studio Flows              | Trigger, list, fetch, and stop Twilio Studio Flow executions |
+| **TwilioSync**             | Sync state                | Manage Twilio Sync Documents, Lists, and Maps |
 | **TwilioMessenger** | Send FB messenger message   | Send FB messenger message |
 | **TwilioMessenger** | Change default Messenger ID | Update the default FB page ID |
 | **TwilioEmail** | Send Email | Send transactional email via Twilio SendGrid (text, HTML, CC/BCC, attachments, templates) |
@@ -407,6 +429,39 @@ TwilioResponse call = await twilioVoice.makeCall(
 );
 ```
 
+Also supports `listRecordings`, `getRecording`, `deleteRecording`, `listTranscriptions`, `getTranscription`, `deleteTranscription`, `listConferences`, `getConference`, `updateConference`, `listConferenceParticipants`, `updateConferenceParticipant`, and `kickConferenceParticipant`.
+
+----
+
+## TwilioContent, TwilioConversations, TwilioAccount, TwilioStudio & TwilioSync
+
+```dart
+// Content API Templates
+final content = TwilioContent(accountSid: '', authToken: '');
+await content.createContent(
+  friendlyName: 'Welcome',
+  language: 'en',
+  types: {'twilio/text': {'body': 'Hello {{1}}'}},
+);
+
+// Conversations API
+final conversations = TwilioConversations(accountSid: '', authToken: '');
+final conv = await conversations.createConversation(friendlyName: 'Support');
+
+// Subaccounts, Phone Numbers & Usage
+final account = TwilioAccount(accountSid: '', authToken: '');
+await account.searchAvailableNumbers(countryCode: 'US', areaCode: '415');
+await account.getUsageRecords(category: 'sms');
+
+// Studio Flows
+final studio = TwilioStudio(accountSid: '', authToken: '');
+await studio.triggerExecution(flowSid: 'FW...', to: '+15559998888', from: '+15550000000');
+
+// Sync Documents, Lists & Maps
+final sync = TwilioSync(accountSid: '', authToken: '', serviceSid: 'IS...');
+await sync.createDocument(uniqueName: 'prefs', data: {'theme': 'dark'});
+```
+
 
 ----
 
@@ -417,6 +472,8 @@ All the function calls from all the services will return a `TwilioResponse` Obje
 `TwilioResponse` wraps the response of all the APIs. The fields in TwilioResponse:
 - `responseCode`: give the response code of the requests. Possible values: 200,400 etc.
 - `responseState`: shows if the request fails or completes properly. Possible values: __ResponseState.SUCCESS__ or __ResponseState.FAILED__
+- `isSuccess` / `isFailed`: convenience boolean getters for `responseState`
+- `sid` / `status` / `errorMessage`: convenience getters for common metadata/error fields
 - `errorData` : Holds the `ErrorData` object in case of any failures/exceptions.
 - `metadata` : Holds all the info from the response of the API as json.
 
