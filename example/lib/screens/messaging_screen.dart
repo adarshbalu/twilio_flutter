@@ -282,7 +282,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                           : _messengerPageCtrl.text.trim(),
                     )
                     .sendMessenger(
-                      toNumber: _messengerPsidCtrl.text.trim(),
+                      recipient: _messengerPsidCtrl.text.trim(),
                       messageBody: _messengerBodyCtrl.text,
                     ),
               ),
