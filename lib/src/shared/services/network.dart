@@ -3,12 +3,18 @@ import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'package:twilio_flutter/src/shared/enums/request_type.dart';
 import 'package:twilio_flutter/src/shared/exceptions/http_exception.dart';
+import 'package:twilio_flutter/src/shared/services/service_locator.dart';
 
 import '../dto/error_data.dart';
 import '../utils/log_helper.dart';
 
 class NetworkHelper {
   static final logger = LogHelper(className: 'NetworkHelper');
+
+  static http.Client get _client =>
+      locator.isRegistered<http.Client>(instanceName: "http.client")
+          ? locator.get<http.Client>(instanceName: "http.client")
+          : http.Client();
 
   static Future<http.Response> handleNetworkRequest(
       {required String url,
@@ -30,7 +36,7 @@ class NetworkHelper {
       String url, Map<String, String> headers) async {
     try {
       final http.Response response =
-          await http.get(Uri.parse(url), headers: headers);
+          await _client.get(Uri.parse(url), headers: headers);
       return response;
     } on Exception catch (e) {
       throw HttpCallException(
@@ -43,7 +49,7 @@ class NetworkHelper {
       Map<String, String> headers, Map<String, dynamic> body) async {
     try {
       final http.Response response =
-          await http.post(Uri.parse(url), headers: headers, body: body);
+          await _client.post(Uri.parse(url), headers: headers, body: body);
       return response;
     } on Exception catch (e) {
       throw HttpCallException(

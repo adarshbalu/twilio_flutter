@@ -1,7 +1,5 @@
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
-import 'package:twilio_flutter/src/email/repositories/twilio_email_repository.dart';
-import 'package:twilio_flutter/src/email/repositories/twilio_email_repository_impl.dart';
 import 'package:twilio_flutter/src/messenger/repository/twilio_messenger_repository.dart';
 import 'package:twilio_flutter/src/messenger/repository/twilio_messenger_repository_impl.dart';
 import 'package:twilio_flutter/src/messenger/services/twilio_messenger_service.dart';
@@ -51,13 +49,6 @@ void registerServices() {
     locator.registerSingleton<TwilioWhatsAppService>(
         TwilioWhatsAppServiceImpl(),
         instanceName: "TwilioWhatsAppServiceImpl");
-  }
-  // Twilio Email
-  if (!locator.isRegistered<TwilioEmailRepository>(
-      instanceName: "TwilioEmailRepositoryImpl")) {
-    locator.registerSingleton<TwilioEmailRepository>(
-        TwilioEmailRepositoryImpl(),
-        instanceName: "TwilioEmailRepositoryImpl");
   }
   // Twilio Messenger
   if (!locator.isRegistered<TwilioMessengerRepository>(

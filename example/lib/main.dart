@@ -40,15 +40,18 @@ class _MyHomePageState extends State<MyHomePage> {
   void sendSms() async {
     TwilioResponse twilioResponse =
         await twilioFlutter.sendSMS(toNumber: '', messageBody: 'hello world');
+    debugPrint(twilioResponse.responseState.toString());
   }
 
   Future<void> sendWhatsApp() async {
     TwilioResponse twilioResponse = await twilioFlutter.sendWhatsApp(
         toNumber: '', messageBody: 'hello world');
+    debugPrint(twilioResponse.responseState.toString());
   }
 
   void getSms() async {
     TwilioResponse twilioResponse = await twilioFlutter.getSmsList();
+    debugPrint(twilioResponse.responseState.toString());
 
     await twilioFlutter.getSMS('');
   }
@@ -63,6 +66,20 @@ class _MyHomePageState extends State<MyHomePage> {
   void cancelScheduledSMS() async {
     TwilioResponse twilioResponse =
         await twilioMessagingService.cancelScheduledSms(messageSid: '');
+    debugPrint(twilioResponse.responseState.toString());
+  }
+
+  Future<void> verifyPhoneNumber() async {
+    TwilioResponse serviceResponse = await twilioFlutter
+        .createVerificationService(serviceName: 'My Verify Service');
+    final String? serviceId = serviceResponse.metadata?['sid'];
+    if (serviceId == null) return;
+
+    await twilioFlutter.sendVerificationCode(
+      verificationServiceId: serviceId,
+      recipient: '',
+      verificationChannel: VerificationChannel.SMS,
+    );
   }
 
   @override

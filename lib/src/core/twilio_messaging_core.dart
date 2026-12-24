@@ -15,7 +15,7 @@ class TwilioMessagingService {
   TwilioMessagingService(
       {required final String accountSid,
       required final String authToken,
-      required final messagingServiceSid}) {
+      required final String messagingServiceSid}) {
     // Register services
     registerServices();
 

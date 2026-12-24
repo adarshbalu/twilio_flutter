@@ -38,8 +38,7 @@ class TwilioVerifyRepositoryImpl extends TwilioVerifyRepository {
         RequestUtils.generateSendVerifyCodeUrl(verificationServiceId);
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, body: body, requestType: RequestType.POST);
-    logger.info(
-        "Verification code sent via [$verificationChannel] to [$recipient]");
+    logger.info("Verification code sent via [$verificationChannel]");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
 
@@ -56,8 +55,7 @@ class TwilioVerifyRepositoryImpl extends TwilioVerifyRepository {
         RequestUtils.generateVerifyCodeUrl(verificationServiceId);
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, body: body, requestType: RequestType.POST);
-    logger.info(
-        "Verification code [$code] for [$recipient] sent for verification");
+    logger.info("Verification code check sent");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
 }

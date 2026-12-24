@@ -6,17 +6,10 @@ import 'package:twilio_flutter/src/shared/enums/request_type.dart';
 import 'package:twilio_flutter/src/whatsapp/repositories/twilio_whatsapp_repository.dart';
 
 import '../../shared/services/network.dart';
-import '../../shared/services/service_locator.dart';
 import '../../shared/utils/log_helper.dart';
 import '../../shared/utils/request_utils.dart';
 
 class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
-  late http.Client client;
-
-  TwilioWhatsAppRepositoryImpl() {
-    client = locator.get<http.Client>(instanceName: "http.client");
-  }
-
   final logger = LogHelper(className: 'TwilioWhatsAppRepositoryImpl');
 
   @override
@@ -35,7 +28,7 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
     };
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, body: body, requestType: RequestType.POST);
-    logger.info("Whatsapp Message Sent to [$toNumber] - [$messageBody]");
+    logger.info("WhatsApp message sent");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
 
@@ -62,8 +55,7 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
         headers: headers,
         body: body,
         requestType: RequestType.POST);
-    logger.info(
-        "WhatsApp Message Scheduled at [$sendAt] to [$toNumber] - [$messageBody]");
+    logger.info("WhatsApp message scheduled at [$sendAt]");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
 
@@ -101,7 +93,7 @@ class TwilioWhatsAppRepositoryImpl extends TwilioWhatsAppRepository {
         headers: headers,
         body: body,
         requestType: RequestType.POST);
-    logger.info("WhatsApp Message to [$toNumber] - [$messageBody]");
+    logger.info("WhatsApp message sent via messaging service");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
 }

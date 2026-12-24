@@ -8,8 +8,7 @@ class LogHelper {
     _logger = Logger(this._className);
   }
 
-  info(String message) {
+  void info(String message) {
     _logger.info(message);
-    print("[twilio_flutter]: $message");
   }
 }
