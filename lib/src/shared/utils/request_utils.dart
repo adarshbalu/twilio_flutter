@@ -18,6 +18,18 @@ class RequestUtils {
   static const String _studioVersion = 'v2';
   static const String _syncBaseUri = "https://sync.twilio.com";
   static const String _syncVersion = 'v1';
+  static const String _videoBaseUri = "https://video.twilio.com";
+  static const String _videoVersion = 'v1';
+  static const String _taskRouterBaseUri = "https://taskrouter.twilio.com";
+  static const String _taskRouterVersion = 'v1';
+  static const String _monitorBaseUri = "https://monitor.twilio.com";
+  static const String _monitorVersion = 'v1';
+  static const String _serverlessBaseUri = "https://serverless.twilio.com";
+  static const String _serverlessVersion = 'v1';
+  static const String _segmentUsBaseUri = "https://api.segment.io/v1";
+  static const String _segmentEuBaseUri =
+      "https://events.eu1.segmentapis.com/v1";
+  static const String _sendGridBaseUri = "https://api.sendgrid.com/v3";
   static const String _sendGridEmailUrl =
       "https://api.sendgrid.com/v3/mail/send";
 
@@ -483,6 +495,328 @@ class RequestUtils {
   static String generateSendGridEmailUrl() {
     return _sendGridEmailUrl;
   }
+
+  // --- Verify v2 Factors & Challenges ---
+
+  static String generateVerifyFactorsUrl(String serviceSid, String identity) {
+    final s = Uri.encodeComponent(serviceSid);
+    final id = Uri.encodeComponent(identity);
+    return '$_verifyBaseUri/$_verifyVersion/Services/$s/Entities/$id/Factors';
+  }
+
+  static String generateSpecificVerifyFactorUrl(
+      String serviceSid, String identity, String factorSid) {
+    final f = Uri.encodeComponent(factorSid);
+    return '${generateVerifyFactorsUrl(serviceSid, identity)}/$f';
+  }
+
+  static String generateVerifyChallengesUrl(
+      String serviceSid, String identity) {
+    final s = Uri.encodeComponent(serviceSid);
+    final id = Uri.encodeComponent(identity);
+    return '$_verifyBaseUri/$_verifyVersion/Services/$s/Entities/$id/Challenges';
+  }
+
+  static String generateSpecificVerifyChallengeUrl(
+      String serviceSid, String identity, String challengeSid) {
+    final c = Uri.encodeComponent(challengeSid);
+    return '${generateVerifyChallengesUrl(serviceSid, identity)}/$c';
+  }
+
+  // --- Video v1 ---
+
+  static String generateVideoRoomsUrl({
+    String? status,
+    String? uniqueName,
+    String? pageSize,
+  }) {
+    return _withQuery('$_videoBaseUri/$_videoVersion/Rooms', {
+      'Status': status,
+      'UniqueName': uniqueName,
+      'PageSize': pageSize,
+    });
+  }
+
+  static String generateSpecificVideoRoomUrl(String roomSidOrName) {
+    return '$_videoBaseUri/$_videoVersion/Rooms/${Uri.encodeComponent(roomSidOrName)}';
+  }
+
+  static String generateVideoParticipantsUrl(String roomSidOrName,
+      {String? status, String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificVideoRoomUrl(roomSidOrName)}/Participants',
+      {'Status': status, 'PageSize': pageSize},
+    );
+  }
+
+  static String generateSpecificVideoParticipantUrl(
+      String roomSidOrName, String participantSidOrIdentity) {
+    return '${generateSpecificVideoRoomUrl(roomSidOrName)}/Participants/${Uri.encodeComponent(participantSidOrIdentity)}';
+  }
+
+  static String generateVideoRecordingsUrl({
+    String? status,
+    String? groupingSid,
+    String? pageSize,
+  }) {
+    return _withQuery('$_videoBaseUri/$_videoVersion/Recordings', {
+      'Status': status,
+      'GroupingSid': groupingSid,
+      'PageSize': pageSize,
+    });
+  }
+
+  static String generateSpecificVideoRecordingUrl(String recordingSid) {
+    return '$_videoBaseUri/$_videoVersion/Recordings/${Uri.encodeComponent(recordingSid)}';
+  }
+
+  static String generateVideoCompositionsUrl({
+    String? roomSid,
+    String? status,
+    String? pageSize,
+  }) {
+    return _withQuery('$_videoBaseUri/$_videoVersion/Compositions', {
+      'RoomSid': roomSid,
+      'Status': status,
+      'PageSize': pageSize,
+    });
+  }
+
+  static String generateSpecificVideoCompositionUrl(String compositionSid) {
+    return '$_videoBaseUri/$_videoVersion/Compositions/${Uri.encodeComponent(compositionSid)}';
+  }
+
+  // --- TaskRouter v1 ---
+
+  static String generateTaskRouterWorkspacesUrl({String? pageSize}) {
+    return _withQuery('$_taskRouterBaseUri/$_taskRouterVersion/Workspaces',
+        {'PageSize': pageSize});
+  }
+
+  static String generateSpecificTaskRouterWorkspaceUrl(String workspaceSid) {
+    return '$_taskRouterBaseUri/$_taskRouterVersion/Workspaces/${Uri.encodeComponent(workspaceSid)}';
+  }
+
+  static String generateTaskRouterTasksUrl(String workspaceSid,
+      {String? assignmentStatus, String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificTaskRouterWorkspaceUrl(workspaceSid)}/Tasks',
+      {'AssignmentStatus': assignmentStatus, 'PageSize': pageSize},
+    );
+  }
+
+  static String generateSpecificTaskRouterTaskUrl(
+      String workspaceSid, String taskSid) {
+    return '${generateSpecificTaskRouterWorkspaceUrl(workspaceSid)}/Tasks/${Uri.encodeComponent(taskSid)}';
+  }
+
+  static String generateTaskRouterWorkersUrl(String workspaceSid,
+      {String? available, String? activityName, String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificTaskRouterWorkspaceUrl(workspaceSid)}/Workers',
+      {
+        'Available': available,
+        'ActivityName': activityName,
+        'PageSize': pageSize,
+      },
+    );
+  }
+
+  static String generateSpecificTaskRouterWorkerUrl(
+      String workspaceSid, String workerSid) {
+    return '${generateSpecificTaskRouterWorkspaceUrl(workspaceSid)}/Workers/${Uri.encodeComponent(workerSid)}';
+  }
+
+  static String generateTaskRouterQueuesUrl(String workspaceSid,
+      {String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificTaskRouterWorkspaceUrl(workspaceSid)}/TaskQueues',
+      {'PageSize': pageSize},
+    );
+  }
+
+  static String generateTaskRouterActivitiesUrl(String workspaceSid,
+      {String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificTaskRouterWorkspaceUrl(workspaceSid)}/Activities',
+      {'PageSize': pageSize},
+    );
+  }
+
+  static String generateTaskRouterReservationsUrl(
+      String workspaceSid, String taskSid,
+      {String? reservationStatus, String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificTaskRouterTaskUrl(workspaceSid, taskSid)}/Reservations',
+      {'ReservationStatus': reservationStatus, 'PageSize': pageSize},
+    );
+  }
+
+  static String generateSpecificTaskRouterReservationUrl(
+      String workspaceSid, String taskSid, String reservationSid) {
+    return '${generateSpecificTaskRouterTaskUrl(workspaceSid, taskSid)}/Reservations/${Uri.encodeComponent(reservationSid)}';
+  }
+
+  // --- Monitor v1 ---
+
+  static String generateMonitorAlertsUrl({
+    String? logLevel,
+    String? startDate,
+    String? endDate,
+    String? pageSize,
+  }) {
+    return _withQuery('$_monitorBaseUri/$_monitorVersion/Alerts', {
+      'LogLevel': logLevel,
+      'StartDate': startDate,
+      'EndDate': endDate,
+      'PageSize': pageSize,
+    });
+  }
+
+  static String generateSpecificMonitorAlertUrl(String alertSid) {
+    return '$_monitorBaseUri/$_monitorVersion/Alerts/${Uri.encodeComponent(alertSid)}';
+  }
+
+  static String generateMonitorEventsUrl({
+    String? actorSid,
+    String? eventType,
+    String? resourceSid,
+    String? sourceIpAddress,
+    String? startDate,
+    String? endDate,
+    String? pageSize,
+  }) {
+    return _withQuery('$_monitorBaseUri/$_monitorVersion/Events', {
+      'ActorSid': actorSid,
+      'EventType': eventType,
+      'ResourceSid': resourceSid,
+      'SourceIpAddress': sourceIpAddress,
+      'StartDate': startDate,
+      'EndDate': endDate,
+      'PageSize': pageSize,
+    });
+  }
+
+  static String generateSpecificMonitorEventUrl(String eventSid) {
+    return '$_monitorBaseUri/$_monitorVersion/Events/${Uri.encodeComponent(eventSid)}';
+  }
+
+  // --- Serverless v1 ---
+
+  static String generateServerlessServicesUrl({String? pageSize}) {
+    return _withQuery('$_serverlessBaseUri/$_serverlessVersion/Services',
+        {'PageSize': pageSize});
+  }
+
+  static String generateSpecificServerlessServiceUrl(String serviceSid) {
+    return '$_serverlessBaseUri/$_serverlessVersion/Services/${Uri.encodeComponent(serviceSid)}';
+  }
+
+  static String generateServerlessEnvironmentsUrl(String serviceSid,
+      {String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificServerlessServiceUrl(serviceSid)}/Environments',
+      {'PageSize': pageSize},
+    );
+  }
+
+  static String generateSpecificServerlessEnvironmentUrl(
+      String serviceSid, String environmentSid) {
+    return '${generateSpecificServerlessServiceUrl(serviceSid)}/Environments/${Uri.encodeComponent(environmentSid)}';
+  }
+
+  static String generateServerlessFunctionsUrl(String serviceSid,
+      {String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificServerlessServiceUrl(serviceSid)}/Functions',
+      {'PageSize': pageSize},
+    );
+  }
+
+  static String generateSpecificServerlessFunctionUrl(
+      String serviceSid, String functionSid) {
+    return '${generateSpecificServerlessServiceUrl(serviceSid)}/Functions/${Uri.encodeComponent(functionSid)}';
+  }
+
+  static String generateServerlessVariablesUrl(
+      String serviceSid, String environmentSid,
+      {String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificServerlessEnvironmentUrl(serviceSid, environmentSid)}/Variables',
+      {'PageSize': pageSize},
+    );
+  }
+
+  static String generateSpecificServerlessVariableUrl(
+      String serviceSid, String environmentSid, String variableSid) {
+    return '${generateSpecificServerlessEnvironmentUrl(serviceSid, environmentSid)}/Variables/${Uri.encodeComponent(variableSid)}';
+  }
+
+  static String generateServerlessBuildsUrl(String serviceSid,
+      {String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificServerlessServiceUrl(serviceSid)}/Builds',
+      {'PageSize': pageSize},
+    );
+  }
+
+  static String generateSpecificServerlessBuildUrl(
+      String serviceSid, String buildSid) {
+    return '${generateSpecificServerlessServiceUrl(serviceSid)}/Builds/${Uri.encodeComponent(buildSid)}';
+  }
+
+  static String generateServerlessDeploymentsUrl(
+      String serviceSid, String environmentSid,
+      {String? pageSize}) {
+    return _withQuery(
+      '${generateSpecificServerlessEnvironmentUrl(serviceSid, environmentSid)}/Deployments',
+      {'PageSize': pageSize},
+    );
+  }
+
+  // --- Segment HTTP Tracking API v1 ---
+
+  static String generateSegmentUrl(String method, {bool euRegion = false}) {
+    final base = euRegion ? _segmentEuBaseUri : _segmentUsBaseUri;
+    return '$base/${Uri.encodeComponent(method)}';
+  }
+
+  // --- SendGrid Marketing, Templates & Suppressions ---
+
+  static String generateSendGridContactsUrl({List<String>? ids}) {
+    final base = '$_sendGridBaseUri/marketing/contacts';
+    if (ids != null && ids.isNotEmpty) {
+      return _withQuery(base, {'ids': ids.join(',')});
+    }
+    return base;
+  }
+
+  static String generateSendGridContactsSearchUrl() =>
+      '$_sendGridBaseUri/marketing/contacts/search';
+
+  static String generateSendGridListsUrl({String? pageSize}) =>
+      _withQuery('$_sendGridBaseUri/marketing/lists', {'page_size': pageSize});
+
+  static String generateSpecificSendGridListUrl(String listId) =>
+      '$_sendGridBaseUri/marketing/lists/${Uri.encodeComponent(listId)}';
+
+  static String generateSendGridTemplatesUrl({String? generations}) =>
+      _withQuery('$_sendGridBaseUri/templates', {'generations': generations});
+
+  static String generateSpecificSendGridTemplateUrl(String templateId) =>
+      '$_sendGridBaseUri/templates/${Uri.encodeComponent(templateId)}';
+
+  static String generateSendGridBouncesUrl() =>
+      '$_sendGridBaseUri/suppression/bounces';
+
+  static String generateSpecificSendGridBounceUrl(String email) =>
+      '$_sendGridBaseUri/suppression/bounces/${Uri.encodeComponent(email)}';
+
+  static String generateSendGridGlobalUnsubscribesUrl() =>
+      '$_sendGridBaseUri/asm/suppressions/global';
+
+  static String generateSpecificSendGridGlobalUnsubscribeUrl(String email) =>
+      '$_sendGridBaseUri/asm/suppressions/global/${Uri.encodeComponent(email)}';
 
   static String generateAuthString(String accountSid, String authToken) {
     return '$accountSid:$authToken';

@@ -1,1 +1,1 @@
-enum RequestType { GET, POST, DELETE }
+enum RequestType { GET, POST, PUT, DELETE }

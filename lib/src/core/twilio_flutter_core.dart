@@ -262,4 +262,132 @@ class TwilioFlutter {
       verificationSid: verificationSid,
     );
   }
+
+  /// Registers a Verify v2 Factor (`totp` or `push`) for [identity].
+  Future<TwilioResponse> createFactor({
+    required String verificationServiceId,
+    required String identity,
+    required String friendlyName,
+    required String factorType,
+    Map<String, String>? binding,
+    Map<String, String>? config,
+  }) {
+    return _twilioVerifyService.createFactor(
+      twilioCreds: _twilioCreds,
+      verificationServiceId: verificationServiceId,
+      identity: identity,
+      friendlyName: friendlyName,
+      factorType: factorType,
+      binding: binding,
+      config: config,
+    );
+  }
+
+  /// Lists all Verify v2 Factors registered for [identity].
+  Future<TwilioResponse> listFactors({
+    required String verificationServiceId,
+    required String identity,
+  }) {
+    return _twilioVerifyService.listFactors(
+      twilioCreds: _twilioCreds,
+      verificationServiceId: verificationServiceId,
+      identity: identity,
+    );
+  }
+
+  /// Fetches a single Verify v2 Factor by [factorSid].
+  Future<TwilioResponse> getFactor({
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+  }) {
+    return _twilioVerifyService.getFactor(
+      twilioCreds: _twilioCreds,
+      verificationServiceId: verificationServiceId,
+      identity: identity,
+      factorSid: factorSid,
+    );
+  }
+
+  /// Verifies a newly created Verify v2 Factor using [authPayload].
+  Future<TwilioResponse> verifyFactor({
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+    required String authPayload,
+  }) {
+    return _twilioVerifyService.verifyFactor(
+      twilioCreds: _twilioCreds,
+      verificationServiceId: verificationServiceId,
+      identity: identity,
+      factorSid: factorSid,
+      authPayload: authPayload,
+    );
+  }
+
+  /// Deletes a Verify v2 Factor by [factorSid].
+  Future<TwilioResponse> deleteFactor({
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+  }) {
+    return _twilioVerifyService.deleteFactor(
+      twilioCreds: _twilioCreds,
+      verificationServiceId: verificationServiceId,
+      identity: identity,
+      factorSid: factorSid,
+    );
+  }
+
+  /// Creates a Verify v2 Challenge for [factorSid] under [identity].
+  Future<TwilioResponse> createChallenge({
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+    String? authPayload,
+    String? message,
+    Map<String, dynamic>? details,
+    String? expirationDate,
+  }) {
+    return _twilioVerifyService.createChallenge(
+      twilioCreds: _twilioCreds,
+      verificationServiceId: verificationServiceId,
+      identity: identity,
+      factorSid: factorSid,
+      authPayload: authPayload,
+      message: message,
+      details: details,
+      expirationDate: expirationDate,
+    );
+  }
+
+  /// Fetches a Verify v2 Challenge by [challengeSid].
+  Future<TwilioResponse> getChallenge({
+    required String verificationServiceId,
+    required String identity,
+    required String challengeSid,
+  }) {
+    return _twilioVerifyService.getChallenge(
+      twilioCreds: _twilioCreds,
+      verificationServiceId: verificationServiceId,
+      identity: identity,
+      challengeSid: challengeSid,
+    );
+  }
+
+  /// Updates/verifies a Verify v2 Challenge by [challengeSid] with [authPayload].
+  Future<TwilioResponse> updateChallenge({
+    required String verificationServiceId,
+    required String identity,
+    required String challengeSid,
+    required String authPayload,
+  }) {
+    return _twilioVerifyService.updateChallenge(
+      twilioCreds: _twilioCreds,
+      verificationServiceId: verificationServiceId,
+      identity: identity,
+      challengeSid: challengeSid,
+      authPayload: authPayload,
+    );
+  }
 }

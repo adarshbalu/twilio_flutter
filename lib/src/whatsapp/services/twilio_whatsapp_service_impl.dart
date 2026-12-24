@@ -7,7 +7,6 @@ import 'package:twilio_flutter/src/whatsapp/validation/twilio_whatsapp_validator
 import 'package:twilio_flutter/twilio_flutter.dart';
 
 import '../../shared/services/service_locator.dart';
-import '../../shared/utils/log_helper.dart';
 
 class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
   late TwilioWhatsAppRepository _whatsAppRepository;

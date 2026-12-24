@@ -4,6 +4,7 @@ import 'package:twilio_flutter/src/shared/enums/verification_channel.dart';
 import 'package:twilio_flutter/src/shared/exceptions/http_exception.dart';
 import 'package:twilio_flutter/src/shared/exceptions/twilio_flutter_exception.dart';
 import 'package:twilio_flutter/src/shared/services/service_locator.dart';
+import 'package:twilio_flutter/src/shared/utils/http_call_guard.dart';
 import 'package:twilio_flutter/src/shared/utils/log_helper.dart';
 import 'package:twilio_flutter/src/verify/repository/twilio_verify_repository.dart';
 import 'package:twilio_flutter/src/verify/services/twilio_verify_service.dart';
@@ -117,4 +118,156 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
           thrownException: e);
     }
   }
+
+  @override
+  Future<TwilioResponse> createFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String friendlyName,
+    required String factorType,
+    Map<String, String>? binding,
+    Map<String, String>? config,
+  }) =>
+      guardHttpCall(
+        () => _twilioVerifyRepository.createFactor(
+          twilioCreds: twilioCreds,
+          verificationServiceId: verificationServiceId,
+          identity: identity,
+          friendlyName: friendlyName,
+          factorType: factorType,
+          binding: binding,
+          config: config,
+        ),
+        'Failed to create verify factor',
+      );
+
+  @override
+  Future<TwilioResponse> listFactors({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+  }) =>
+      guardHttpCall(
+        () => _twilioVerifyRepository.listFactors(
+          twilioCreds: twilioCreds,
+          verificationServiceId: verificationServiceId,
+          identity: identity,
+        ),
+        'Failed to list verify factors',
+      );
+
+  @override
+  Future<TwilioResponse> getFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+  }) =>
+      guardHttpCall(
+        () => _twilioVerifyRepository.getFactor(
+          twilioCreds: twilioCreds,
+          verificationServiceId: verificationServiceId,
+          identity: identity,
+          factorSid: factorSid,
+        ),
+        'Failed to get verify factor',
+      );
+
+  @override
+  Future<TwilioResponse> verifyFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+    required String authPayload,
+  }) =>
+      guardHttpCall(
+        () => _twilioVerifyRepository.verifyFactor(
+          twilioCreds: twilioCreds,
+          verificationServiceId: verificationServiceId,
+          identity: identity,
+          factorSid: factorSid,
+          authPayload: authPayload,
+        ),
+        'Failed to verify factor',
+      );
+
+  @override
+  Future<TwilioResponse> deleteFactor({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+  }) =>
+      guardHttpCall(
+        () => _twilioVerifyRepository.deleteFactor(
+          twilioCreds: twilioCreds,
+          verificationServiceId: verificationServiceId,
+          identity: identity,
+          factorSid: factorSid,
+        ),
+        'Failed to delete verify factor',
+      );
+
+  @override
+  Future<TwilioResponse> createChallenge({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String factorSid,
+    String? authPayload,
+    String? message,
+    Map<String, dynamic>? details,
+    String? expirationDate,
+  }) =>
+      guardHttpCall(
+        () => _twilioVerifyRepository.createChallenge(
+          twilioCreds: twilioCreds,
+          verificationServiceId: verificationServiceId,
+          identity: identity,
+          factorSid: factorSid,
+          authPayload: authPayload,
+          message: message,
+          details: details,
+          expirationDate: expirationDate,
+        ),
+        'Failed to create verify challenge',
+      );
+
+  @override
+  Future<TwilioResponse> getChallenge({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String challengeSid,
+  }) =>
+      guardHttpCall(
+        () => _twilioVerifyRepository.getChallenge(
+          twilioCreds: twilioCreds,
+          verificationServiceId: verificationServiceId,
+          identity: identity,
+          challengeSid: challengeSid,
+        ),
+        'Failed to get verify challenge',
+      );
+
+  @override
+  Future<TwilioResponse> updateChallenge({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String identity,
+    required String challengeSid,
+    required String authPayload,
+  }) =>
+      guardHttpCall(
+        () => _twilioVerifyRepository.updateChallenge(
+          twilioCreds: twilioCreds,
+          verificationServiceId: verificationServiceId,
+          identity: identity,
+          challengeSid: challengeSid,
+          authPayload: authPayload,
+        ),
+        'Failed to update verify challenge',
+      );
 }

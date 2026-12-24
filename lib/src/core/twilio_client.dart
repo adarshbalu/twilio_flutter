@@ -9,8 +9,13 @@ import 'package:twilio_flutter/src/core/twilio_flutter_core.dart';
 import 'package:twilio_flutter/src/core/twilio_lookup_core.dart';
 import 'package:twilio_flutter/src/core/twilio_messaging_core.dart';
 import 'package:twilio_flutter/src/core/twilio_messenger_core.dart';
+import 'package:twilio_flutter/src/core/twilio_monitor_core.dart';
+import 'package:twilio_flutter/src/core/twilio_segment_core.dart';
+import 'package:twilio_flutter/src/core/twilio_serverless_core.dart';
 import 'package:twilio_flutter/src/core/twilio_studio_core.dart';
 import 'package:twilio_flutter/src/core/twilio_sync_core.dart';
+import 'package:twilio_flutter/src/core/twilio_taskrouter_core.dart';
+import 'package:twilio_flutter/src/core/twilio_video_core.dart';
 import 'package:twilio_flutter/src/core/twilio_voice_core.dart';
 
 /// Unified entry point for all Twilio and SendGrid clients.
@@ -27,6 +32,8 @@ class TwilioClient {
   final String? messengerId;
   final String? sendGridApiKey;
   final String? syncServiceSid;
+  final String? segmentWriteKey;
+  final bool segmentEuRegion;
   final http.Client? httpClient;
 
   TwilioFlutter? _sms;
@@ -36,6 +43,10 @@ class TwilioClient {
   TwilioContent? _content;
   TwilioConversations? _conversations;
   TwilioStudio? _studio;
+  TwilioVideo? _video;
+  TwilioTaskRouter? _taskRouter;
+  TwilioMonitor? _monitor;
+  TwilioServerless? _serverless;
 
   /// Creates a unified [TwilioClient].
   TwilioClient({
@@ -47,6 +58,8 @@ class TwilioClient {
     this.messengerId,
     this.sendGridApiKey,
     this.syncServiceSid,
+    this.segmentWriteKey,
+    this.segmentEuRegion = false,
     this.httpClient,
   });
 
@@ -108,6 +121,30 @@ class TwilioClient {
         authToken: authToken,
       );
 
+  /// Twilio Programmable Video REST client.
+  TwilioVideo get video => _video ??= TwilioVideo(
+        accountSid: accountSid,
+        authToken: authToken,
+      );
+
+  /// Twilio TaskRouter v1 client.
+  TwilioTaskRouter get taskRouter => _taskRouter ??= TwilioTaskRouter(
+        accountSid: accountSid,
+        authToken: authToken,
+      );
+
+  /// Twilio Monitor v1 client.
+  TwilioMonitor get monitor => _monitor ??= TwilioMonitor(
+        accountSid: accountSid,
+        authToken: authToken,
+      );
+
+  /// Twilio Serverless v1 client.
+  TwilioServerless get serverless => _serverless ??= TwilioServerless(
+        accountSid: accountSid,
+        authToken: authToken,
+      );
+
   /// Returns a [TwilioMessagingService] for [sid] (or [messagingServiceSid]).
   TwilioMessagingService messagingService([String? sid]) {
     final resolvedSid = sid ?? messagingServiceSid;
@@ -159,6 +196,19 @@ class TwilioClient {
       accountSid: accountSid,
       authToken: authToken,
       serviceSid: resolvedSid,
+    );
+  }
+
+  /// Returns a [TwilioSegment] client for [writeKey] (or [segmentWriteKey]).
+  TwilioSegment segment([String? writeKey, bool? euRegion]) {
+    final resolvedKey = writeKey ?? segmentWriteKey;
+    if (resolvedKey == null || resolvedKey.isEmpty) {
+      throw ArgumentError(
+          'segmentWriteKey must be provided either in TwilioClient or segment(writeKey)');
+    }
+    return TwilioSegment(
+      writeKey: resolvedKey,
+      euRegion: euRegion ?? segmentEuRegion,
     );
   }
 }

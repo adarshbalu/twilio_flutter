@@ -18,6 +18,12 @@ import 'package:twilio_flutter/src/messenger/repository/twilio_messenger_reposit
 import 'package:twilio_flutter/src/messenger/repository/twilio_messenger_repository_impl.dart';
 import 'package:twilio_flutter/src/messenger/services/twilio_messenger_service.dart';
 import 'package:twilio_flutter/src/messenger/services/twilio_messenger_service_impl.dart';
+import 'package:twilio_flutter/src/monitor/repositories/twilio_monitor_repository.dart';
+import 'package:twilio_flutter/src/monitor/repositories/twilio_monitor_repository_impl.dart';
+import 'package:twilio_flutter/src/segment/repositories/twilio_segment_repository.dart';
+import 'package:twilio_flutter/src/segment/repositories/twilio_segment_repository_impl.dart';
+import 'package:twilio_flutter/src/serverless/repositories/twilio_serverless_repository.dart';
+import 'package:twilio_flutter/src/serverless/repositories/twilio_serverless_repository_impl.dart';
 import 'package:twilio_flutter/src/sms/repository/twilio_sms_repository_impl.dart';
 import 'package:twilio_flutter/src/sms/services/twilio_sms_service.dart';
 import 'package:twilio_flutter/src/sms/services/twilio_sms_service_impl.dart';
@@ -25,10 +31,14 @@ import 'package:twilio_flutter/src/studio/repositories/twilio_studio_repository.
 import 'package:twilio_flutter/src/studio/repositories/twilio_studio_repository_impl.dart';
 import 'package:twilio_flutter/src/sync/repositories/twilio_sync_repository.dart';
 import 'package:twilio_flutter/src/sync/repositories/twilio_sync_repository_impl.dart';
+import 'package:twilio_flutter/src/taskrouter/repositories/twilio_taskrouter_repository.dart';
+import 'package:twilio_flutter/src/taskrouter/repositories/twilio_taskrouter_repository_impl.dart';
 import 'package:twilio_flutter/src/verify/repository/twilio_verify_repository.dart';
 import 'package:twilio_flutter/src/verify/repository/twilio_verify_repository_impl.dart';
 import 'package:twilio_flutter/src/verify/services/twilio_verify_service.dart';
 import 'package:twilio_flutter/src/verify/services/twilio_verify_service_impl.dart';
+import 'package:twilio_flutter/src/video/repositories/twilio_video_repository.dart';
+import 'package:twilio_flutter/src/video/repositories/twilio_video_repository_impl.dart';
 import 'package:twilio_flutter/src/voice/repositories/twilio_voice_repository.dart';
 import 'package:twilio_flutter/src/voice/repositories/twilio_voice_repository_impl.dart';
 import 'package:twilio_flutter/src/whatsapp/services/twilio_whatsapp_service.dart';
@@ -161,5 +171,40 @@ void registerServices() {
       instanceName: "TwilioSyncRepositoryImpl")) {
     locator.registerSingleton<TwilioSyncRepository>(TwilioSyncRepositoryImpl(),
         instanceName: "TwilioSyncRepositoryImpl");
+  }
+  // Twilio Video
+  if (!locator.isRegistered<TwilioVideoRepository>(
+      instanceName: "TwilioVideoRepositoryImpl")) {
+    locator.registerSingleton<TwilioVideoRepository>(
+        TwilioVideoRepositoryImpl(),
+        instanceName: "TwilioVideoRepositoryImpl");
+  }
+  // Twilio TaskRouter
+  if (!locator.isRegistered<TwilioTaskRouterRepository>(
+      instanceName: "TwilioTaskRouterRepositoryImpl")) {
+    locator.registerSingleton<TwilioTaskRouterRepository>(
+        TwilioTaskRouterRepositoryImpl(),
+        instanceName: "TwilioTaskRouterRepositoryImpl");
+  }
+  // Twilio Monitor
+  if (!locator.isRegistered<TwilioMonitorRepository>(
+      instanceName: "TwilioMonitorRepositoryImpl")) {
+    locator.registerSingleton<TwilioMonitorRepository>(
+        TwilioMonitorRepositoryImpl(),
+        instanceName: "TwilioMonitorRepositoryImpl");
+  }
+  // Twilio Serverless
+  if (!locator.isRegistered<TwilioServerlessRepository>(
+      instanceName: "TwilioServerlessRepositoryImpl")) {
+    locator.registerSingleton<TwilioServerlessRepository>(
+        TwilioServerlessRepositoryImpl(),
+        instanceName: "TwilioServerlessRepositoryImpl");
+  }
+  // Twilio Segment
+  if (!locator.isRegistered<TwilioSegmentRepository>(
+      instanceName: "TwilioSegmentRepositoryImpl")) {
+    locator.registerSingleton<TwilioSegmentRepository>(
+        TwilioSegmentRepositoryImpl(),
+        instanceName: "TwilioSegmentRepositoryImpl");
   }
 }

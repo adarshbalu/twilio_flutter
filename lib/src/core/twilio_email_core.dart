@@ -56,4 +56,64 @@ class TwilioEmail {
       dynamicTemplateData: dynamicTemplateData,
     );
   }
+
+  /// Creates or updates SendGrid Marketing Contacts (`PUT /v3/marketing/contacts`).
+  Future<TwilioResponse> upsertContacts({
+    required List<Map<String, dynamic>> contacts,
+    List<String>? listIds,
+  }) =>
+      _emailService.upsertContacts(
+        headers: _headers,
+        contacts: contacts,
+        listIds: listIds,
+      );
+
+  /// Searches SendGrid Marketing Contacts using SGQL [query].
+  Future<TwilioResponse> searchContacts(String query) =>
+      _emailService.searchContacts(headers: _headers, query: query);
+
+  /// Deletes SendGrid Marketing Contacts by [contactIds].
+  Future<TwilioResponse> deleteContacts(List<String> contactIds) =>
+      _emailService.deleteContacts(headers: _headers, contactIds: contactIds);
+
+  /// Creates a SendGrid Marketing List.
+  Future<TwilioResponse> createList(String name) =>
+      _emailService.createList(headers: _headers, name: name);
+
+  /// Lists SendGrid Marketing Lists.
+  Future<TwilioResponse> listLists({String? pageSize}) =>
+      _emailService.listLists(headers: _headers, pageSize: pageSize);
+
+  /// Deletes a SendGrid Marketing List by [listId].
+  Future<TwilioResponse> deleteList(String listId) =>
+      _emailService.deleteList(headers: _headers, listId: listId);
+
+  /// Lists SendGrid Email Templates (`generations` e.g. `'dynamic'`).
+  Future<TwilioResponse> listTemplates({String? generations}) =>
+      _emailService.listTemplates(headers: _headers, generations: generations);
+
+  /// Fetches a SendGrid Email Template by [templateId].
+  Future<TwilioResponse> getTemplate(String templateId) =>
+      _emailService.getTemplate(headers: _headers, templateId: templateId);
+
+  /// Lists SendGrid Bounces.
+  Future<TwilioResponse> listBounces() =>
+      _emailService.listBounces(headers: _headers);
+
+  /// Removes an [email] from SendGrid Bounces.
+  Future<TwilioResponse> deleteBounce(String email) =>
+      _emailService.deleteBounce(headers: _headers, email: email);
+
+  /// Lists SendGrid Global Unsubscribes.
+  Future<TwilioResponse> listGlobalUnsubscribes() =>
+      _emailService.listGlobalUnsubscribes(headers: _headers);
+
+  /// Adds [recipientEmails] to SendGrid Global Unsubscribes.
+  Future<TwilioResponse> addGlobalUnsubscribes(List<String> recipientEmails) =>
+      _emailService.addGlobalUnsubscribes(
+          headers: _headers, recipientEmails: recipientEmails);
+
+  /// Removes an [email] from SendGrid Global Unsubscribes.
+  Future<TwilioResponse> deleteGlobalUnsubscribe(String email) =>
+      _emailService.deleteGlobalUnsubscribe(headers: _headers, email: email);
 }
