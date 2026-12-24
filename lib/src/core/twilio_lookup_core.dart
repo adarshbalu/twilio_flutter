@@ -1,8 +1,7 @@
 import 'package:twilio_flutter/src/lookup/repositories/twilio_lookup_repository.dart';
 import 'package:twilio_flutter/src/shared/dto/twilio_response.dart';
-import 'package:twilio_flutter/src/shared/exceptions/http_exception.dart';
-import 'package:twilio_flutter/src/shared/exceptions/twilio_flutter_exception.dart';
 import 'package:twilio_flutter/src/shared/services/service_locator.dart';
+import 'package:twilio_flutter/src/shared/utils/http_call_guard.dart';
 import 'package:twilio_flutter/src/shared/utils/request_utils.dart';
 
 /// Client for Twilio Lookup v2 (`https://lookups.twilio.com/v2/PhoneNumbers`).
@@ -27,17 +26,15 @@ class TwilioLookup {
     required String phoneNumber,
     List<String>? fields,
     String? countryCode,
-  }) async {
-    try {
-      return await _lookupRepository.lookupPhoneNumber(
+  }) {
+    return guardHttpCall(
+      () => _lookupRepository.lookupPhoneNumber(
         headers: _headers,
         phoneNumber: phoneNumber,
         fields: fields,
         countryCode: countryCode,
-      );
-    } on HttpCallException catch (e) {
-      throw TwilioFlutterException(
-          message: 'Failed to look up phone number', thrownException: e);
-    }
+      ),
+      'Failed to look up phone number',
+    );
   }
 }

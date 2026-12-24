@@ -12,6 +12,21 @@ class TwilioResponse {
   final ErrorData? errorData;
   final Map<String, dynamic>? metadata;
 
+  /// Whether the request succeeded (`responseState == ResponseState.SUCCESS`).
+  bool get isSuccess => responseState == ResponseState.SUCCESS;
+
+  /// Whether the request failed (`responseState == ResponseState.FAILED`).
+  bool get isFailed => responseState == ResponseState.FAILED;
+
+  /// Convenience getter for `metadata?['sid']`.
+  String? get sid => metadata?['sid'] as String?;
+
+  /// Convenience getter for `metadata?['status']`.
+  String? get status => metadata?['status'] as String?;
+
+  /// Convenience getter for `errorData?.message`.
+  String? get errorMessage => errorData?.message;
+
   @override
   String toString() {
     return 'TwilioResponse{responseCode: $responseCode,'

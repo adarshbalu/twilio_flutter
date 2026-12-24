@@ -15,7 +15,7 @@ class TwilioVoice {
   TwilioVoice({
     required String accountSid,
     required String authToken,
-    required String twilioNumber,
+    String twilioNumber = '',
     String? subaccountSid,
   }) {
     registerServices();

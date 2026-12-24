@@ -7,8 +7,25 @@ class ErrorData {
   ErrorData(this.code, this.message, this.moreInfo, this.status);
 
   factory ErrorData.fromJson(Map<String, dynamic> json) {
+    String? message = json['message'] as String?;
+    if (message == null && json['errors'] is List) {
+      final errors = json['errors'] as List;
+      if (errors.isNotEmpty && errors.first is Map) {
+        message = (errors.first as Map)['message']?.toString();
+      }
+    }
     return ErrorData(
-        json['code'], json['message'], json['more_info'], json['status']);
+      _toInt(json['code']),
+      message,
+      (json['more_info'] ?? json['moreInfo'])?.toString(),
+      _toInt(json['status']),
+    );
+  }
+
+  static int? _toInt(dynamic value) {
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    return null;
   }
 
   factory ErrorData.getGenericErrorData() {

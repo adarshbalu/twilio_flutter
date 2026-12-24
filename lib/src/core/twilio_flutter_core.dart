@@ -27,7 +27,7 @@ class TwilioFlutter {
   TwilioFlutter(
       {required String accountSid,
       required String authToken,
-      required String twilioNumber,
+      String twilioNumber = '',
       String? subaccountSid}) {
     // Register services
     registerServices();

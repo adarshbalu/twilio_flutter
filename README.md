@@ -52,6 +52,21 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 
 ## Features and service list
 
+Use `TwilioClient` as a single unified entry point for all services, or instantiate individual classes standalone:
+
+```dart
+final twilio = TwilioClient(
+  accountSid: '',
+  authToken: '',
+  twilioNumber: '', // optional
+);
+
+final res = await twilio.sms.sendSMS(toNumber: '+15559998888', messageBody: 'Hi');
+if (res.isSuccess) {
+  print('Sent SID: ${res.sid}');
+}
+```
+
 | Service                | Feature                           | Feature info                                  |
 |------------------------|-----------------------------------|-----------------------------------------------|
 | **TwilioFlutter**          | Send SMS / MMS                    | Send SMS or MMS to a mobile number using a Twilio number         |
@@ -457,6 +472,8 @@ All the function calls from all the services will return a `TwilioResponse` Obje
 `TwilioResponse` wraps the response of all the APIs. The fields in TwilioResponse:
 - `responseCode`: give the response code of the requests. Possible values: 200,400 etc.
 - `responseState`: shows if the request fails or completes properly. Possible values: __ResponseState.SUCCESS__ or __ResponseState.FAILED__
+- `isSuccess` / `isFailed`: convenience boolean getters for `responseState`
+- `sid` / `status` / `errorMessage`: convenience getters for common metadata/error fields
 - `errorData` : Holds the `ErrorData` object in case of any failures/exceptions.
 - `metadata` : Holds all the info from the response of the API as json.
 

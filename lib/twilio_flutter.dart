@@ -1,10 +1,11 @@
-/// [TwilioFlutter], [TwilioMessagingService], [TwilioMessenger],
-/// [TwilioEmail], [TwilioLookup], [TwilioVoice], [TwilioContent],
-/// [TwilioConversations], [TwilioAccount], [TwilioStudio], and [TwilioSync]
-/// classes can be used to access Twilio features.
+/// [TwilioClient] provides a unified entry point, while [TwilioFlutter],
+/// [TwilioMessagingService], [TwilioMessenger], [TwilioEmail], [TwilioLookup],
+/// [TwilioVoice], [TwilioContent], [TwilioConversations], [TwilioAccount],
+/// [TwilioStudio], and [TwilioSync] can also be used standalone.
 library twilio_flutter;
 
 export 'src/core/twilio_account_core.dart';
+export 'src/core/twilio_client.dart';
 export 'src/core/twilio_content_core.dart';
 export 'src/core/twilio_conversations_core.dart';
 export 'src/core/twilio_email_core.dart';
