@@ -1,7 +1,9 @@
 import 'package:http/http.dart' as http;
+import 'package:twilio_flutter/src/shared/dto/error_data.dart';
 import 'package:twilio_flutter/src/shared/dto/twilio_creds.dart';
 import 'package:twilio_flutter/src/shared/dto/twilio_response.dart';
 import 'package:twilio_flutter/src/shared/enums/request_type.dart';
+import 'package:twilio_flutter/src/shared/enums/response_state.dart';
 import 'package:twilio_flutter/src/shared/services/network.dart';
 import 'package:twilio_flutter/src/shared/utils/log_helper.dart';
 import 'package:twilio_flutter/src/shared/utils/request_utils.dart';
@@ -53,6 +55,24 @@ class TwilioVerifyRepositoryImpl extends TwilioVerifyRepository {
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, body: body, requestType: RequestType.POST);
     logger.info("Verification code check sent");
-    return handleRequest(response: response, requestType: RequestType.POST);
+    final twilioResponse =
+        handleRequest(response: response, requestType: RequestType.POST);
+    if (twilioResponse.responseState == ResponseState.SUCCESS) {
+      final status = twilioResponse.metadata?['status'];
+      if (status != 'approved') {
+        return TwilioResponse(
+          responseCode: twilioResponse.responseCode,
+          responseState: ResponseState.FAILED,
+          errorData: ErrorData(
+            null,
+            'Verification failed: invalid or expired code (status: ${status ?? 'unknown'})',
+            null,
+            twilioResponse.responseCode,
+          ),
+          metadata: twilioResponse.metadata,
+        );
+      }
+    }
+    return twilioResponse;
   }
 }

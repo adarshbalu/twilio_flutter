@@ -166,8 +166,8 @@ recipient: '',
 code: ''
 );
 ```
-This method returns `TwilioResponse` and `metadata` from TwilioResponse has a
-`status` key, if it is "**approved**" then the verification is successful.
+This method returns `TwilioResponse` with `responseState == ResponseState.SUCCESS` when
+`metadata['status']` is "**approved**", and `ResponseState.FAILED` otherwise (e.g. wrong or expired code).
 
 
 ### Common

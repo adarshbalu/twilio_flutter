@@ -67,6 +67,45 @@ void main() {
       );
       expect(res.responseState, ResponseState.SUCCESS);
     });
+
+    test('verifyCode returns SUCCESS when approved and FAILED when pending',
+        () async {
+      final mockClient = MockClient((request) async {
+        final code = request.bodyFields['Code'];
+        if (code == '123456') {
+          return http.Response(
+              jsonEncode({'status': 'approved', 'valid': true}), 200);
+        }
+        return http.Response(
+            jsonEncode({'status': 'pending', 'valid': false}), 200);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final twilio = TwilioFlutter(
+        accountSid: 'AC123',
+        authToken: 'token',
+        twilioNumber: '+15550000000',
+      );
+
+      final validRes = await twilio.verifyCode(
+        verificationServiceId: 'VA123',
+        recipient: '+15559998888',
+        code: '123456',
+      );
+      expect(validRes.responseState, ResponseState.SUCCESS);
+      expect(validRes.metadata?['status'], 'approved');
+      expect(validRes.errorData, isNull);
+
+      final invalidRes = await twilio.verifyCode(
+        verificationServiceId: 'VA123',
+        recipient: '+15559998888',
+        code: '000000',
+      );
+      expect(invalidRes.responseState, ResponseState.FAILED);
+      expect(invalidRes.metadata?['status'], 'pending');
+      expect(invalidRes.errorData?.message, contains('invalid or expired code'));
+    });
   });
 
   group('TwilioMessagingService with MockClient', () {
