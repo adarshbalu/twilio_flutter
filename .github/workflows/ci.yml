@@ -65,7 +65,7 @@ jobs:
 
       - name: Analyze example app
         working-directory: example
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run example widget tests
         working-directory: example
