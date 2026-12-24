@@ -88,7 +88,7 @@ The following are the SMS related features in **TwilioFlutter**.
 | ----------- | ------ | --------- | ------------------------------------------------------------------------------------------- |
 | toNumber    | String | Yes       | The number to which the message has to sent to, should be a mobile number with country code |
 | messageBody | String | Yes       | The body of the SMS message                                                                 |
-| fromNumber  | String | No        | A custom fromNumber other than the one configured with TwilioFlutter object.                |
+| fromNumber  | String | No        | A custom Twilio number or Alphanumeric Sender ID (up to 11 characters)                      |
 
 
 - Use sendSMS with the recipient number and message body using the default `twilioNumber`.
@@ -121,11 +121,14 @@ TwilioResponse response = await twilioFlutter.sendWhatsApp(toNumber : '',// repl
 messageBody : 'hello world');
 ```
 
-| parameter   | type   | mandatory | remarks                                                                                     |
-| ----------- | ------ | --------- | ------------------------------------------------------------------------------------------- |
-| toNumber    | String | Yes       | The number to which the message has to sent to, should be a mobile number with country code |
-| messageBody | String | Yes       | The body of the message                                                                 |
-| fromNumber  | String | No        | A custom fromNumber other than the one configured with TwilioFlutter object. Should be mobile number with country code.                |
+| parameter        | type                  | mandatory | remarks                                                                                     |
+| ---------------- | --------------------- | --------- | ------------------------------------------------------------------------------------------- |
+| toNumber         | String                | Yes       | The number to which the message has to sent to, should be a mobile number with country code |
+| messageBody      | String                | No        | The body of the message (optional when using `contentSid` or `mediaUrl`)                    |
+| fromNumber       | String                | No        | A custom fromNumber other than the one configured with TwilioFlutter object.                |
+| mediaUrl         | String                | No        | URL of a media attachment (image, PDF, etc.)                                                |
+| contentSid       | String                | No        | Twilio Content Template SID for approved WhatsApp templates                                 |
+| contentVariables | Map<String, dynamic>  | No        | Template variables map for `contentSid`                                                     |
 
 ### Twilio Verification
 The following are the Twilio verify related features in **TwilioFlutter**.
@@ -340,7 +343,7 @@ All the function calls from all the services will return a `TwilioResponse` Obje
 - [ ] Email Sending Support
 - [ ] Update a Message resource
 - [ ] Delete a Message resource
-- [ ] Alphanumeric Sender IDs in Messaging Services
+- [x] Alphanumeric Sender IDs in Messaging Services
 - [ ] More Support for Messaging Service
 
 

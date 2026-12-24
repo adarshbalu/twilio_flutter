@@ -57,5 +57,19 @@ void main() {
         ),
       );
     });
+
+    test('validateAlphanumericSenderId accepts valid IDs and rejects invalid',
+        () {
+      expect(() => smsValidator.validateAlphanumericSenderId('MyBrand'),
+          returnsNormally);
+      expect(() => smsValidator.validateAlphanumericSenderId('ACME 123'),
+          returnsNormally);
+      expect(() => smsValidator.validateAlphanumericSenderId('123456'),
+          throwsFormatException);
+      expect(() => smsValidator.validateAlphanumericSenderId('TooLongBrandName'),
+          throwsFormatException);
+      expect(() => smsValidator.validateAlphanumericSenderId('My@Brand!'),
+          throwsFormatException);
+    });
   });
 }

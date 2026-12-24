@@ -14,13 +14,17 @@ class TwilioMessenger {
   TwilioMessenger(
       {required String accountSid,
       required String authToken,
-      required String messengerId}) {
+      required String messengerId,
+      String? subaccountSid}) {
     // Register services
     registerServices();
 
     // Create Twilio Credentials object
     _twilioCreds = TwilioMessengerCreds(
-        accountSid: accountSid, authToken: authToken, messengerId: messengerId);
+        accountSid: accountSid,
+        authToken: authToken,
+        messengerId: messengerId,
+        subaccountSid: subaccountSid);
 
     // Initialize all services
     _twilioMessengerService = locator.get<TwilioMessengerService>(

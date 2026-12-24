@@ -24,7 +24,8 @@ class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
       'To': toNumber,
       'Body': messageBody
     };
-    final String url = RequestUtils.generateMessagesUrl(twilioCreds.accountSid);
+    final String url =
+        RequestUtils.generateMessagesUrl(twilioCreds.effectiveAccountSid);
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, body: body, requestType: RequestType.POST);
     logger.info("SMS Sent");
@@ -34,8 +35,8 @@ class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
   @override
   Future<TwilioResponse> getSmsList(
       {required String pageSize, required TwilioCreds twilioCreds}) async {
-    final String url =
-        RequestUtils.generateSmsListUrl(twilioCreds.accountSid, pageSize);
+    final String url = RequestUtils.generateSmsListUrl(
+        twilioCreds.effectiveAccountSid, pageSize);
     final headers = twilioCreds.headers;
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, requestType: RequestType.GET);
@@ -46,8 +47,8 @@ class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
   @override
   Future<TwilioResponse> getSmsData(
       {required String messageSID, required TwilioCreds twilioCreds}) async {
-    String url =
-        RequestUtils.generateSpecificSmsUrl(twilioCreds.accountSid, messageSID);
+    String url = RequestUtils.generateSpecificSmsUrl(
+        twilioCreds.effectiveAccountSid, messageSID);
     final headers = twilioCreds.headers;
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: url, headers: headers, requestType: RequestType.GET);
@@ -86,8 +87,8 @@ class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
   Future<TwilioResponse> cancelScheduledSms(
       {required String messageSid,
       required TwilioMessagingServiceCreds twilioCreds}) async {
-    final String url =
-        RequestUtils.generateSpecificSmsUrl(twilioCreds.accountSid, messageSid);
+    final String url = RequestUtils.generateSpecificSmsUrl(
+        twilioCreds.effectiveAccountSid, messageSid);
     final headers = twilioCreds.headers;
     final body = {'Status': 'canceled'};
     final http.Response response = await NetworkHelper.handleNetworkRequest(

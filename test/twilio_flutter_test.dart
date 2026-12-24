@@ -106,6 +106,70 @@ void main() {
       expect(invalidRes.metadata?['status'], 'pending');
       expect(invalidRes.errorData?.message, contains('invalid or expired code'));
     });
+
+    test('sendWhatsApp supports mediaUrl and contentSid templates', () async {
+      final bodies = <Map<String, String>>[];
+      final mockClient = MockClient((request) async {
+        bodies.add(request.bodyFields);
+        return http.Response(jsonEncode({'sid': 'SM_WA'}), 201);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final twilio = TwilioFlutter(
+        accountSid: 'AC123',
+        authToken: 'token',
+        twilioNumber: '+15550000000',
+      );
+
+      await twilio.sendWhatsApp(
+        toNumber: '+15559998888',
+        messageBody: 'Check this image',
+        mediaUrl: 'https://example.com/image.png',
+      );
+      await twilio.sendWhatsApp(
+        toNumber: '+15559998888',
+        contentSid: 'HX123456',
+        contentVariables: {'1': 'Ada'},
+      );
+
+      expect(bodies[0]['MediaUrl'], 'https://example.com/image.png');
+      expect(bodies[0]['Body'], 'Check this image');
+      expect(bodies[1]['ContentSid'], 'HX123456');
+      expect(bodies[1]['ContentVariables'], '{"1":"Ada"}');
+      expect(bodies[1].containsKey('Body'), isFalse);
+    });
+
+    test('subaccountSid scopes request URL while keeping master auth',
+        () async {
+      late Uri capturedUrl;
+      late String authHeader;
+      final mockClient = MockClient((request) async {
+        capturedUrl = request.url;
+        authHeader = request.headers['Authorization'] ?? '';
+        return http.Response(jsonEncode({'sid': 'SM_SUB'}), 201);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final twilio = TwilioFlutter(
+        accountSid: 'AC_MASTER',
+        authToken: 'master_token',
+        twilioNumber: '+15550000000',
+        subaccountSid: 'AC_SUB',
+      );
+
+      await twilio.sendSMS(
+        toNumber: '+15559998888',
+        messageBody: 'From subaccount',
+        fromNumber: 'MyBrand',
+      );
+
+      expect(capturedUrl.path, '/2010-04-01/Accounts/AC_SUB/Messages.json');
+      final expectedAuth =
+          'Basic ${base64Encode(utf8.encode('AC_MASTER:master_token'))}';
+      expect(authHeader, expectedAuth);
+    });
   });
 
   group('TwilioMessagingService with MockClient', () {

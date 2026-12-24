@@ -23,16 +23,22 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
   @override
   Future<TwilioResponse> sendWhatsAppMessage(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required TwilioCreds twilioCreds,
-      String? fromNumber}) async {
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables}) async {
     try {
       logger.info("WhatsApp Message Initiated");
       return await _whatsAppRepository.sendWhatsAppMessage(
           toNumber: toNumber,
           messageBody: messageBody,
           twilioCreds: twilioCreds,
-          fromNumber: fromNumber);
+          fromNumber: fromNumber,
+          mediaUrl: mediaUrl,
+          contentSid: contentSid,
+          contentVariables: contentVariables);
     } on HttpCallException catch (e, st) {
       logger.warning("Failed to Send Whatsapp message", e, st);
       throw TwilioFlutterException(
@@ -48,10 +54,13 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
   @override
   Future<TwilioResponse> sendScheduledWhatsAppMessage(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
       required String sendAt,
-      String? fromNumber}) {
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables}) {
     try {
       _validator.validateDateTime(sendAt);
       logger.info(
@@ -61,7 +70,10 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
           messageBody: messageBody,
           twilioCreds: twilioCreds,
           sendAt: sendAt,
-          fromNumber: fromNumber);
+          fromNumber: fromNumber,
+          mediaUrl: mediaUrl,
+          contentSid: contentSid,
+          contentVariables: contentVariables);
     } on HttpCallException catch (e, st) {
       logger.warning("Failed to Send scheduled Whatsapp message", e, st);
       throw TwilioFlutterException(
@@ -82,7 +94,7 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
       required TwilioMessagingServiceCreds twilioCreds}) async {
     try {
       logger.info(
-          "Cancel Scheduled WhatsApp Message initiated for : [${messageSid}]");
+          "Cancel Scheduled WhatsApp Message initiated for : [$messageSid]");
       return await _whatsAppRepository.cancelScheduledWhatsAppMessage(
           messageSid: messageSid, twilioCreds: twilioCreds);
     } on HttpCallException catch (e, st) {
@@ -102,9 +114,12 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
   @override
   Future<TwilioResponse> sendWhatsApp(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
-      String? fromNumber}) {
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables}) {
     try {
       logger.info(
           "WhatsApp Message Initiated from [${twilioCreds.messagingServiceSid}]");
@@ -112,7 +127,10 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
           toNumber: toNumber,
           messageBody: messageBody,
           twilioCreds: twilioCreds,
-          fromNumber: fromNumber);
+          fromNumber: fromNumber,
+          mediaUrl: mediaUrl,
+          contentSid: contentSid,
+          contentVariables: contentVariables);
     } on HttpCallException catch (e, st) {
       logger.warning(
           "Failed to Send Whatsapp message via messaging service", e, st);

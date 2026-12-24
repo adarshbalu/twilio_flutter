@@ -9,13 +9,13 @@ class TwilioMessagingService {
   late TwilioSMSService _smsService;
   late TwilioWhatsAppService _whatsAppService;
 
-  /// Creates a TwilioMessagingService Object with [accountSid] , [authToken] , [messagingServiceSid].
-  /// [accountSid] , [authToken] , [messagingServiceSid]  Your Account Sid and Auth Token from twilio.com/console
-  ///  Should be not null Strings.
+  /// Creates a TwilioMessagingService Object with [accountSid], [authToken], [messagingServiceSid].
+  /// Pass [subaccountSid] to scope requests to a subaccount.
   TwilioMessagingService(
       {required final String accountSid,
       required final String authToken,
-      required final String messagingServiceSid}) {
+      required final String messagingServiceSid,
+      String? subaccountSid}) {
     // Register services
     registerServices();
 
@@ -23,7 +23,8 @@ class TwilioMessagingService {
     _twilioCreds = TwilioMessagingServiceCreds(
         accountSid: accountSid,
         authToken: authToken,
-        messagingServiceSid: messagingServiceSid);
+        messagingServiceSid: messagingServiceSid,
+        subaccountSid: subaccountSid);
 
     // Initialize all services
     _smsService =
@@ -59,7 +60,7 @@ class TwilioMessagingService {
   ///	sendSms
   ///	 [toNumber] : The number to which sms message has to be sent.
   ///	 [messageBody] : The content of the message to be sent.
-  /// [fromNumber] : Optional, if the message has to be sent from a specific number
+  /// [fromNumber] : Optional, a specific Twilio number or Alphanumeric Sender ID.
   /// This requires a Messaging service SID registered with twilio and
   /// Returns
   ///	201 -> message sent successfully.
@@ -78,9 +79,12 @@ class TwilioMessagingService {
   }
 
   ///	sendWhatsAppMessage
-  ///	 [toNumber] : The whatsapp number to which sms message has to be sent.
-  ///	 [messageBody] : The content of the message to be sent.
-  /// [fromNumber] : Optional, if required to send from specific number
+  ///	 [toNumber] : The whatsapp number to which message has to be sent.
+  ///	 [messageBody] : The content of the message to be sent (optional when using [contentSid] or [mediaUrl]).
+  /// [fromNumber] : Optional, if required to send from specific number.
+  /// [mediaUrl] : Optional URL of a media attachment.
+  /// [contentSid] : Optional Twilio Content Template SID.
+  /// [contentVariables] : Optional template variables map for [contentSid].
   /// This requires a Messaging service SID registered with twilio and
   /// Returns
   ///	201 -> message sent successfully.
@@ -89,19 +93,29 @@ class TwilioMessagingService {
   /// * https://www.twilio.com/docs/api/errors
   Future<TwilioResponse> sendWhatsAppMessage(
       {required String toNumber,
-      required String messageBody,
-      String? fromNumber}) async {
+      String? messageBody,
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables}) async {
     return await _whatsAppService.sendWhatsApp(
         toNumber: toNumber,
         messageBody: messageBody,
         twilioCreds: _twilioCreds,
-        fromNumber: fromNumber);
+        fromNumber: fromNumber,
+        mediaUrl: mediaUrl,
+        contentSid: contentSid,
+        contentVariables: contentVariables);
   }
 
   ///	sendScheduledWhatsAppMessage
-  ///	 [toNumber] : The whatsapp number to which sms message has to be sent.
-  ///	 [messageBody] : The content of the message to be sent.
+  ///	 [toNumber] : The whatsapp number to which message has to be sent.
+  ///	 [messageBody] : The content of the message to be sent (optional when using [contentSid] or [mediaUrl]).
   /// [sendAt] : Time at which the whatsapp message has to be sent (Minimum 15 minutes after current time)
+  /// [fromNumber] : Optional, if required to send from specific number.
+  /// [mediaUrl] : Optional URL of a media attachment.
+  /// [contentSid] : Optional Twilio Content Template SID.
+  /// [contentVariables] : Optional template variables map for [contentSid].
   ///	Method called to send scheduled whatsapp messages to the specified phone number with given content.
   /// This requires a Messaging service SID registered with twilio and
   /// Returns
@@ -111,15 +125,21 @@ class TwilioMessagingService {
   /// * https://www.twilio.com/docs/api/errors
   Future<TwilioResponse> sendScheduledWhatsAppMessage(
       {required String toNumber,
-      required String messageBody,
+      String? messageBody,
       required String sendAt,
-      String? fromNumber}) async {
+      String? fromNumber,
+      String? mediaUrl,
+      String? contentSid,
+      Map<String, dynamic>? contentVariables}) async {
     return await _whatsAppService.sendScheduledWhatsAppMessage(
         toNumber: toNumber,
         messageBody: messageBody,
         twilioCreds: _twilioCreds,
         sendAt: sendAt,
-        fromNumber: fromNumber);
+        fromNumber: fromNumber,
+        mediaUrl: mediaUrl,
+        contentSid: contentSid,
+        contentVariables: contentVariables);
   }
 
   ///	cancelScheduledSms
