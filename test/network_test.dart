@@ -100,7 +100,8 @@ void main() {
 
     test('handles non-JSON error body with fallback ErrorData', () {
       final res = repo.handleRequest(
-        response: http.Response('Bad Gateway', 502, reasonPhrase: 'Bad Gateway'),
+        response:
+            http.Response('Bad Gateway', 502, reasonPhrase: 'Bad Gateway'),
         requestType: RequestType.POST,
       );
       expect(res.responseState, ResponseState.FAILED);

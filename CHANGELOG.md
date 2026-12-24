@@ -1,3 +1,7 @@
+## [1.0.3] 2026-12-25
+
+- Format Dart codebase with `dart format` and enforce formatting in CI
+
 ## [1.0.2] 2026-12-25
 
 - Switch pub.dev publishing to tag-triggered OIDC workflow
