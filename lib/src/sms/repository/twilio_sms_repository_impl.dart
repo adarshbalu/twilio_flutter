@@ -80,6 +80,9 @@ class TwilioSMSRepositoryImpl extends TwilioSmsRepository {
       'MessagingServiceSid': twilioCreds.messagingServiceSid,
       'SendAt': sendAt
     };
+    if (fromNumber != null) {
+      body['From'] = fromNumber;
+    }
     final http.Response response = await NetworkHelper.handleNetworkRequest(
         url: twilioCreds.url,
         headers: headers,

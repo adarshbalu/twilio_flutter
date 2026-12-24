@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:twilio_flutter/src/shared/enums/request_type.dart';
@@ -32,7 +31,7 @@ class NetworkHelper {
     try {
       final http.Response response =
           await http.get(Uri.parse(url), headers: headers);
-      return jsonDecode(response.body);
+      return response;
     } on Exception catch (e) {
       throw HttpCallException(
           message: '(Twilio API) Error in GET request',

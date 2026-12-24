@@ -24,14 +24,16 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
   Future<TwilioResponse> sendWhatsAppMessage(
       {required String toNumber,
       required String messageBody,
-      required TwilioCreds twilioCreds}) async {
+      required TwilioCreds twilioCreds,
+      String? fromNumber}) async {
     try {
       logger.info(
-          "Whatsapp Message Initiated from [${twilioCreds.twilioNumber}]");
+          "Whatsapp Message Initiated from [${fromNumber ?? twilioCreds.twilioNumber}]");
       return await _whatsAppRepository.sendWhatsAppMessage(
           toNumber: toNumber,
           messageBody: messageBody,
-          twilioCreds: twilioCreds);
+          twilioCreds: twilioCreds,
+          fromNumber: fromNumber);
     } on HttpCallException catch (e) {
       throw TwilioFlutterException(
           message: "Failed to Send Whatsapp message", thrownException: e);
@@ -47,7 +49,8 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
       {required String toNumber,
       required String messageBody,
       required TwilioMessagingServiceCreds twilioCreds,
-      required String sendAt}) {
+      required String sendAt,
+      String? fromNumber}) {
     try {
       _validator.validateDateTime(sendAt);
       logger.info(
@@ -56,7 +59,8 @@ class TwilioWhatsAppServiceImpl extends TwilioWhatsAppService {
           toNumber: toNumber,
           messageBody: messageBody,
           twilioCreds: twilioCreds,
-          sendAt: sendAt);
+          sendAt: sendAt,
+          fromNumber: fromNumber);
     } on HttpCallException catch (e) {
       throw TwilioFlutterException(
           message: "Failed to Send scheduled Whatsapp message",
