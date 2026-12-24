@@ -170,9 +170,79 @@ void main() {
           'Basic ${base64Encode(utf8.encode('AC_MASTER:master_token'))}';
       expect(authHeader, expectedAuth);
     });
+
+    test(
+        'getSMS, changeDefaultTwilioNumber, createVerificationService, and sendVerificationCode work',
+        () async {
+      final requests = <http.Request>[];
+      final mockClient = MockClient((request) async {
+        requests.add(request);
+        if (request.url.path.endsWith('/Services')) {
+          return http.Response(jsonEncode({'sid': 'VA_NEW'}), 201);
+        }
+        return http.Response(jsonEncode({'sid': 'SM_ONE', 'status': 'pending'}), 200);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final twilio = TwilioFlutter(
+        accountSid: 'AC123',
+        authToken: 'token',
+        twilioNumber: '+15550000000',
+      );
+      twilio.changeDefaultTwilioNumber('+15551112222');
+
+      final smsRes = await twilio.getSMS('SM_ONE');
+      expect(smsRes.responseState, ResponseState.SUCCESS);
+      expect(requests[0].url.path, '/2010-04-01/Accounts/AC123/Messages/SM_ONE.json');
+
+      final svcRes =
+          await twilio.createVerificationService(serviceName: 'AuthSvc');
+      expect(svcRes.metadata?['sid'], 'VA_NEW');
+
+      await twilio.sendVerificationCode(
+        verificationServiceId: 'VA_NEW',
+        recipient: '+15559998888',
+        verificationChannel: VerificationChannel.CALL,
+      );
+      expect(requests[2].bodyFields['Channel'], 'call');
+    });
   });
 
   group('TwilioMessagingService with MockClient', () {
+    test('sendSms, cancelScheduledSms, sendWhatsAppMessage, and cancelScheduledWhatsAppMessage work',
+        () async {
+      final requests = <http.Request>[];
+      final mockClient = MockClient((request) async {
+        requests.add(request);
+        return http.Response(jsonEncode({'sid': 'SM_MS', 'status': 'canceled'}), 200);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final service = TwilioMessagingService(
+        accountSid: 'AC123',
+        authToken: 'token',
+        messagingServiceSid: 'MG123',
+      );
+
+      await service.sendSms(
+        toNumber: '+15559998888',
+        messageBody: 'Hi',
+        fromNumber: 'MyBrand',
+      );
+      await service.cancelScheduledSms(messageSid: 'SM_SCH_1');
+      await service.sendWhatsAppMessage(
+        toNumber: '+15559998888',
+        contentSid: 'HX999',
+      );
+      await service.cancelScheduledWhatsAppMessage(messageSid: 'SM_SCH_2');
+
+      expect(requests[0].bodyFields['From'], 'MyBrand');
+      expect(requests[1].bodyFields['Status'], 'canceled');
+      expect(requests[2].bodyFields['ContentSid'], 'HX999');
+      expect(requests[3].bodyFields['Status'], 'canceled');
+    });
     test('sendScheduledSms and sendScheduledWhatsAppMessage forward fromNumber',
         () async {
       final bodies = <Map<String, String>>[];
@@ -213,8 +283,9 @@ void main() {
 
   group('TwilioMessenger with MockClient', () {
     test('sendMessenger prefixes messenger: on From and To', () async {
+      final fromValues = <String>[];
       final mockClient = MockClient((request) async {
-        expect(request.bodyFields['From'], 'messenger:page123');
+        fromValues.add(request.bodyFields['From']!);
         expect(request.bodyFields['To'], 'messenger:user456');
         return http.Response(jsonEncode({'sid': 'SM4'}), 201);
       });
@@ -232,10 +303,47 @@ void main() {
         messageBody: 'Hi FB',
       );
       expect(res.responseState, ResponseState.SUCCESS);
+
+      messenger.changeDefaultMessengerId('page789');
+      await messenger.sendMessenger(
+        recipient: 'user456',
+        messageBody: 'Hi again',
+      );
+      expect(fromValues, ['messenger:page123', 'messenger:page789']);
     });
   });
 
   group('TwilioEmail with MockClient', () {
+    test('sendEmail handles SendGrid error response', () async {
+      final mockClient = MockClient((request) async {
+        return http.Response(
+          jsonEncode({'message': 'Unauthorized', 'code': 401}),
+          401,
+        );
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final email = TwilioEmail(apiKey: 'SG.bad-key');
+      final res = await email.sendEmail(
+        fromEmail: 'from@example.com',
+        toEmail: 'to@example.com',
+        subject: 'Fail',
+        textBody: 'Hi',
+      );
+      expect(res.responseState, ResponseState.FAILED);
+      expect(res.responseCode, 401);
+      expect(res.errorData?.message, 'Unauthorized');
+    });
+
+    test('TwilioResponse.toString formats cleanly', () {
+      final res = TwilioResponse.fromJson(
+        responseCode: 200,
+        metadata: {'sid': 'SM1'},
+      );
+      expect(res.toString(), contains('errorData: null'));
+      expect(res.toString(), contains('responseState: ResponseState.SUCCESS'));
+    });
     test('sendEmail sends SendGrid JSON payload and handles 202 Accepted',
         () async {
       late Map<String, dynamic> capturedPayload;
