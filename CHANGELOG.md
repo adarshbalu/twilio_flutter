@@ -1,3 +1,8 @@
+## [1.0.4] 2026-12-25
+
+- Fix dartdoc library and unresolved reference warnings (0 Pana warnings)
+- Add Pana-equivalent checks (pub downgrade, dartdoc, format, analyze) to CI
+
 ## [1.0.3] 2026-12-25
 
 - Format Dart codebase with `dart format` and enforce formatting in CI

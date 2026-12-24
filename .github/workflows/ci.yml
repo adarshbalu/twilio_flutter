@@ -1,11 +1,11 @@
-name: CI & Dry Run
+name: CI & Pana Checks
 
 on:
   pull_request:
   push:
 
 jobs:
-  test-and-dry-run:
+  pana-and-test:
     if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
     runs-on: ubuntu-latest
 
@@ -23,10 +23,25 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analyze code
-        run: dart analyze lib test
+        run: dart analyze --no-plugins lib test
 
       - name: Run unit tests
         run: dart test
+
+      - name: Check lower-bound dependency compatibility (pub downgrade)
+        run: |
+          dart pub downgrade --no-example
+          dart analyze --no-plugins lib test
+          dart pub upgrade --no-example
+
+      - name: Verify dartdoc has zero warnings
+        run: |
+          DOC_OUTPUT=$(dart doc --output /tmp/dartdoc 2>&1)
+          echo "$DOC_OUTPUT"
+          if echo "$DOC_OUTPUT" | grep -qE "warning:|error:"; then
+            echo "dartdoc reported warnings or errors!"
+            exit 1
+          fi
 
       - name: Pub publish dry run
         run: dart pub publish --dry-run
