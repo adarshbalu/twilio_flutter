@@ -128,7 +128,7 @@ class TwilioFlutter {
 
   ///	createVerificationService
   ///	 [serviceName] : Service name for the verification service
-  /// This method returns [TwilioResponse] and [metadata] from [TwilioResponse] will have the
+  /// This method returns [TwilioResponse] and [TwilioResponse.metadata] will have the
   /// verification service ID in the key:"sid"
   ///
   ///	For status codes refer
@@ -162,7 +162,7 @@ class TwilioFlutter {
   /// [recipient]: Recipient address, can be mobile number, email etc depending on channel
   /// [verificationServiceId] : Verification service sid of the service
   /// This method returns [TwilioResponse] with [ResponseState.SUCCESS] when
-  /// [metadata]['status'] is "approved", and [ResponseState.FAILED] otherwise.
+  /// `metadata['status']` is "approved", and [ResponseState.FAILED] otherwise.
   ///	For status codes refer
   /// * https://www.twilio.com/docs/api/errors
   Future<TwilioResponse> verifyCode(

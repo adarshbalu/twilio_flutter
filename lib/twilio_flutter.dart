@@ -1,3 +1,5 @@
+/// [TwilioFlutter], [TwilioMessagingService], [TwilioMessenger], and
+/// [TwilioEmail] classes can be used to access Twilio features.
 library twilio_flutter;
 
 export 'src/core/twilio_email_core.dart';
@@ -9,6 +11,3 @@ export 'src/shared/dto/twilio_response.dart';
 export 'src/shared/enums/response_state.dart';
 export 'src/shared/enums/verification_channel.dart';
 export 'src/shared/exceptions/twilio_flutter_exception.dart';
-
-/// [TwilioFlutter], [TwilioMessagingService], [TwilioMessenger], and
-/// [TwilioEmail] classes can be used to access Twilio features.

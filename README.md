@@ -369,14 +369,14 @@ All the function calls from all the services will return a `TwilioResponse` Obje
 
 ## Future Features
 
-- [x] Cancel Scheduled Messages
-- [x] Send message through Facebook Messenger
-- [x] Twilio verification
-- [x] Email Sending Support
-- [ ] Update a Message resource
-- [ ] Delete a Message resource
-- [x] Alphanumeric Sender IDs in Messaging Services
-- [ ] More Support for Messaging Service
+- ✅ Cancel Scheduled Messages
+- ✅ Send message through Facebook Messenger
+- ✅ Twilio verification
+- ✅ Email Sending Support
+- ✅ Alphanumeric Sender IDs in Messaging Services
+- ⬜ Update a Message resource
+- ⬜ Delete a Message resource
+- ⬜ More Support for Messaging Service
 
 
 ## Supported Platforms
