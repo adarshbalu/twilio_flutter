@@ -1,3 +1,7 @@
+## [1.0.2] 2026-12-25
+
+- Switch pub.dev publishing to tag-triggered OIDC workflow
+
 ## [1.0.1] 2026-12-24
 
 - Release v1.0.1
