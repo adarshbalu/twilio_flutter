@@ -38,18 +38,24 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
   }
 
   @override
-  Future<TwilioResponse> sendVerificationCode(
-      {required TwilioCreds twilioCreds,
-      required String verificationServiceId,
-      required String recipient,
-      required VerificationChannel verificationChannel}) async {
+  Future<TwilioResponse> sendVerificationCode({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String recipient,
+    required VerificationChannel verificationChannel,
+    String? locale,
+    String? customFriendlyName,
+  }) async {
     try {
       logger.info("Verification code sending initiated");
       return await _twilioVerifyRepository.sendVerificationCode(
-          twilioCreds: twilioCreds,
-          recipient: recipient,
-          verificationChannel: verificationChannel.name.toLowerCase(),
-          verificationServiceId: verificationServiceId);
+        twilioCreds: twilioCreds,
+        recipient: recipient,
+        verificationChannel: verificationChannel.name.toLowerCase(),
+        verificationServiceId: verificationServiceId,
+        locale: locale,
+        customFriendlyName: customFriendlyName,
+      );
     } on HttpCallException catch (e, st) {
       logger.warning("Failed to Send Verification code", e, st);
       throw TwilioFlutterException(
@@ -83,6 +89,31 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
       logger.severe("Unknown Error: Failed to verify Verification code", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to verify Verification code",
+          thrownException: e);
+    }
+  }
+
+  @override
+  Future<TwilioResponse> cancelVerification({
+    required TwilioCreds twilioCreds,
+    required String verificationServiceId,
+    required String verificationSid,
+  }) async {
+    try {
+      logger.info("Cancel verification initiated for [$verificationSid]");
+      return await _twilioVerifyRepository.cancelVerification(
+        twilioCreds: twilioCreds,
+        verificationServiceId: verificationServiceId,
+        verificationSid: verificationSid,
+      );
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to cancel verification", e, st);
+      throw TwilioFlutterException(
+          message: "Failed to cancel verification", thrownException: e);
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to cancel verification", e, st);
+      throw TwilioFlutterException(
+          message: "Unknown Error: Failed to cancel verification",
           thrownException: e);
     }
   }

@@ -22,18 +22,25 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
   final logger = LogHelper(className: 'TwilioSMSServiceImpl');
 
   @override
-  Future<TwilioResponse> sendSMS(
-      {required String toNumber,
-      required String messageBody,
-      required TwilioCreds twilioCreds,
-      String? fromNumber}) async {
+  Future<TwilioResponse> sendSMS({
+    required String toNumber,
+    required String messageBody,
+    required TwilioCreds twilioCreds,
+    String? fromNumber,
+    String? mediaUrl,
+    String? statusCallback,
+    int? validityPeriod,
+  }) async {
     try {
       logger.info("SMS Initiated");
       return await _smsRepository.sendSMS(
           toNumber: toNumber,
           messageBody: messageBody,
           twilioCreds: twilioCreds,
-          fromNumber: fromNumber);
+          fromNumber: fromNumber,
+          mediaUrl: mediaUrl,
+          statusCallback: statusCallback,
+          validityPeriod: validityPeriod);
     } on HttpCallException catch (e, st) {
       logger.warning("Failed to Send SMS", e, st);
       throw TwilioFlutterException(
@@ -46,13 +53,24 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
   }
 
   @override
-  Future<TwilioResponse> getSmsList(
-      {required String? pageSize, required TwilioCreds twilioCreds}) async {
+  Future<TwilioResponse> getSmsList({
+    required String? pageSize,
+    required TwilioCreds twilioCreds,
+    String? to,
+    String? from,
+    String? dateSent,
+    String? pageToken,
+  }) async {
     try {
       logger
           .info("Get SMS List Initiated with Page Size: [${pageSize ?? '20'}]");
       return await _smsRepository.getSmsList(
-          pageSize: pageSize ?? '20', twilioCreds: twilioCreds);
+          pageSize: pageSize ?? '20',
+          twilioCreds: twilioCreds,
+          to: to,
+          from: from,
+          dateSent: dateSent,
+          pageToken: pageToken);
     } on HttpCallException catch (e, st) {
       logger.warning("Failed to Get SMS list", e, st);
       throw TwilioFlutterException(
@@ -83,12 +101,52 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
   }
 
   @override
-  Future<TwilioResponse> sendScheduledSms(
-      {required String toNumber,
-      required String messageBody,
-      required TwilioMessagingServiceCreds twilioCreds,
-      required String sendAt,
-      String? fromNumber}) async {
+  Future<TwilioResponse> deleteSMS(
+      {required String messageSid, required TwilioCreds twilioCreds}) async {
+    try {
+      logger.info("Delete SMS initiated for message: [$messageSid]");
+      return await _smsRepository.deleteSMS(
+          messageSid: messageSid, twilioCreds: twilioCreds);
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to delete SMS", e, st);
+      throw TwilioFlutterException(
+          message: "Failed to delete SMS", thrownException: e);
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to delete SMS", e, st);
+      throw TwilioFlutterException(
+          message: "Unknown Error: Failed to delete SMS", thrownException: e);
+    }
+  }
+
+  @override
+  Future<TwilioResponse> redactSMS(
+      {required String messageSid, required TwilioCreds twilioCreds}) async {
+    try {
+      logger.info("Redact SMS initiated for message: [$messageSid]");
+      return await _smsRepository.redactSMS(
+          messageSid: messageSid, twilioCreds: twilioCreds);
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to redact SMS", e, st);
+      throw TwilioFlutterException(
+          message: "Failed to redact SMS", thrownException: e);
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to redact SMS", e, st);
+      throw TwilioFlutterException(
+          message: "Unknown Error: Failed to redact SMS", thrownException: e);
+    }
+  }
+
+  @override
+  Future<TwilioResponse> sendScheduledSms({
+    required String toNumber,
+    required String messageBody,
+    required TwilioMessagingServiceCreds twilioCreds,
+    required String sendAt,
+    String? fromNumber,
+    String? mediaUrl,
+    String? statusCallback,
+    int? validityPeriod,
+  }) async {
     try {
       _smsValidator.validateDateTime(sendAt);
       logger.info("SMS Initiated from [${twilioCreds.messagingServiceSid}]");
@@ -97,7 +155,10 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
           messageBody: messageBody,
           twilioCreds: twilioCreds,
           sendAt: sendAt,
-          fromNumber: fromNumber);
+          fromNumber: fromNumber,
+          mediaUrl: mediaUrl,
+          statusCallback: statusCallback,
+          validityPeriod: validityPeriod);
     } on HttpCallException catch (e, st) {
       logger.warning("Failed to Send scheduled SMS", e, st);
       throw TwilioFlutterException(
@@ -131,18 +192,25 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
   }
 
   @override
-  Future<TwilioResponse> sendSms(
-      {required String toNumber,
-      required String messageBody,
-      required TwilioMessagingServiceCreds twilioCreds,
-      String? fromNumber}) async {
+  Future<TwilioResponse> sendSms({
+    required String toNumber,
+    required String messageBody,
+    required TwilioMessagingServiceCreds twilioCreds,
+    String? fromNumber,
+    String? mediaUrl,
+    String? statusCallback,
+    int? validityPeriod,
+  }) async {
     try {
       logger.info("SMS Initiated from [${twilioCreds.messagingServiceSid}]");
       return await _smsRepository.sendSms(
           toNumber: toNumber,
           messageBody: messageBody,
           twilioCreds: twilioCreds,
-          fromNumber: fromNumber);
+          fromNumber: fromNumber,
+          mediaUrl: mediaUrl,
+          statusCallback: statusCallback,
+          validityPeriod: validityPeriod);
     } on HttpCallException catch (e, st) {
       logger.warning("Failed to Send SMS via messaging service", e, st);
       throw TwilioFlutterException(

@@ -1,0 +1,126 @@
+import 'package:twilio_flutter/src/shared/dto/twilio_creds.dart';
+import 'package:twilio_flutter/src/shared/dto/twilio_response.dart';
+import 'package:twilio_flutter/src/shared/exceptions/http_exception.dart';
+import 'package:twilio_flutter/src/shared/exceptions/twilio_flutter_exception.dart';
+import 'package:twilio_flutter/src/shared/services/service_locator.dart';
+import 'package:twilio_flutter/src/voice/repositories/twilio_voice_repository.dart';
+
+/// Client for Twilio Programmable Voice REST API (`/Accounts/{AccountSid}/Calls.json`).
+class TwilioVoice {
+  late final TwilioCreds _twilioCreds;
+  late final TwilioVoiceRepository _voiceRepository;
+
+  /// Creates a [TwilioVoice] client with [accountSid], [authToken], and [twilioNumber].
+  /// Pass [subaccountSid] to scope requests to a subaccount.
+  TwilioVoice({
+    required String accountSid,
+    required String authToken,
+    required String twilioNumber,
+    String? subaccountSid,
+  }) {
+    registerServices();
+    _twilioCreds = TwilioCreds(
+      accountSid: accountSid,
+      authToken: authToken,
+      twilioNumber: twilioNumber,
+      subaccountSid: subaccountSid,
+    );
+    _voiceRepository = locator.get<TwilioVoiceRepository>(
+        instanceName: "TwilioVoiceRepositoryImpl");
+  }
+
+  /// Updates the default [twilioNumber] used for outbound calls.
+  void changeDefaultTwilioNumber(String twilioNumber) {
+    _twilioCreds.twilioNumber = twilioNumber;
+  }
+
+  /// Initiates an outbound call to [toNumber].
+  ///
+  /// Either [twiml] or [url] must be provided so Twilio knows how to handle the call.
+  Future<TwilioResponse> makeCall({
+    required String toNumber,
+    String? fromNumber,
+    String? twiml,
+    String? url,
+    String? statusCallback,
+  }) async {
+    final hasTwiml = twiml != null && twiml.isNotEmpty;
+    final hasUrl = url != null && url.isNotEmpty;
+    if (!hasTwiml && !hasUrl) {
+      throw TwilioFlutterException(
+        message: 'Failed to make call',
+        thrownException: const FormatException(
+            'Either twiml or url must be provided when making a call'),
+      );
+    }
+    try {
+      return await _voiceRepository.makeCall(
+        twilioCreds: _twilioCreds,
+        toNumber: toNumber,
+        fromNumber: fromNumber,
+        twiml: twiml,
+        url: url,
+        statusCallback: statusCallback,
+      );
+    } on HttpCallException catch (e) {
+      throw TwilioFlutterException(
+          message: 'Failed to make call', thrownException: e);
+    }
+  }
+
+  /// Fetches details of a single call resource identified by [callSid].
+  Future<TwilioResponse> getCall(String callSid) async {
+    try {
+      return await _voiceRepository.getCall(
+        twilioCreds: _twilioCreds,
+        callSid: callSid,
+      );
+    } on HttpCallException catch (e) {
+      throw TwilioFlutterException(
+          message: 'Failed to fetch call', thrownException: e);
+    }
+  }
+
+  /// Lists calls associated with the account, with optional filters.
+  Future<TwilioResponse> getCallList({
+    String? pageSize,
+    String? to,
+    String? from,
+    String? status,
+  }) async {
+    try {
+      return await _voiceRepository.getCallList(
+        twilioCreds: _twilioCreds,
+        pageSize: pageSize,
+        to: to,
+        from: from,
+        status: status,
+      );
+    } on HttpCallException catch (e) {
+      throw TwilioFlutterException(
+          message: 'Failed to list calls', thrownException: e);
+    }
+  }
+
+  /// Updates an active or queued call (e.g. set [status] to `'completed'` or `'canceled'`,
+  /// or redirect with [twiml] / [url]).
+  Future<TwilioResponse> updateCall({
+    required String callSid,
+    String? status,
+    String? twiml,
+    String? url,
+  }) async {
+    try {
+      return await _voiceRepository.updateCall(
+        twilioCreds: _twilioCreds,
+        callSid: callSid,
+        status: status,
+        twiml: twiml,
+        url: url,
+      );
+    } on HttpCallException catch (e) {
+      throw TwilioFlutterException(
+          message: 'Failed to update call', thrownException: e);
+    }
+  }
+}

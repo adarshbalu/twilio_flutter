@@ -1,1 +1,1 @@
-enum VerificationChannel { CALL, SMS, WHATSAPP }
+enum VerificationChannel { CALL, EMAIL, SMS, WHATSAPP }

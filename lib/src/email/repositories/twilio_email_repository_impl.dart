@@ -16,11 +16,17 @@ class TwilioEmailRepositoryImpl extends TwilioEmailRepository {
     required Map<String, String> headers,
     required String fromEmail,
     required String toEmail,
-    required String subject,
+    String? subject,
     String? textBody,
     String? htmlBody,
     String? fromName,
     String? toName,
+    List<String>? cc,
+    List<String>? bcc,
+    String? replyTo,
+    List<Map<String, dynamic>>? attachments,
+    String? templateId,
+    Map<String, dynamic>? dynamicTemplateData,
   }) async {
     final toObj = <String, String>{'email': toEmail};
     if (toName != null && toName.isNotEmpty) {
@@ -32,6 +38,34 @@ class TwilioEmailRepositoryImpl extends TwilioEmailRepository {
       fromObj['name'] = fromName;
     }
 
+    final personalization = <String, dynamic>{
+      'to': [toObj],
+    };
+    if (cc != null && cc.isNotEmpty) {
+      personalization['cc'] = cc.map((e) => {'email': e}).toList();
+    }
+    if (bcc != null && bcc.isNotEmpty) {
+      personalization['bcc'] = bcc.map((e) => {'email': e}).toList();
+    }
+    if (dynamicTemplateData != null && dynamicTemplateData.isNotEmpty) {
+      personalization['dynamic_template_data'] = dynamicTemplateData;
+    }
+
+    final payload = <String, dynamic>{
+      'personalizations': [personalization],
+      'from': fromObj,
+    };
+
+    if (subject != null && subject.isNotEmpty) {
+      payload['subject'] = subject;
+    }
+    if (replyTo != null && replyTo.isNotEmpty) {
+      payload['reply_to'] = {'email': replyTo};
+    }
+    if (templateId != null && templateId.isNotEmpty) {
+      payload['template_id'] = templateId;
+    }
+
     final content = <Map<String, String>>[];
     if (textBody != null && textBody.isNotEmpty) {
       content.add({'type': 'text/plain', 'value': textBody});
@@ -39,17 +73,12 @@ class TwilioEmailRepositoryImpl extends TwilioEmailRepository {
     if (htmlBody != null && htmlBody.isNotEmpty) {
       content.add({'type': 'text/html', 'value': htmlBody});
     }
-
-    final payload = <String, dynamic>{
-      'personalizations': [
-        {
-          'to': [toObj]
-        }
-      ],
-      'from': fromObj,
-      'subject': subject,
-      'content': content,
-    };
+    if (content.isNotEmpty) {
+      payload['content'] = content;
+    }
+    if (attachments != null && attachments.isNotEmpty) {
+      payload['attachments'] = attachments;
+    }
 
     final http.Response response = await NetworkHelper.handleNetworkRequest(
       url: RequestUtils.generateSendGridEmailUrl(),
