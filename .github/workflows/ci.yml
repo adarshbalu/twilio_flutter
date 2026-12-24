@@ -3,8 +3,6 @@ name: CI & Dry Run
 on:
   pull_request:
   push:
-    branches-ignore:
-      - prod
 
 jobs:
   test-and-dry-run:
