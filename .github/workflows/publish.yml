@@ -1,0 +1,62 @@
+name: Publish to pub.dev (prod)
+
+on:
+  push:
+    branches:
+      - prod
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
+
+      - name: Install dependencies
+        run: dart pub get --no-example
+
+      - name: Analyze code
+        run: dart analyze lib test
+
+      - name: Run unit tests
+        run: dart test
+
+      - name: Bump patch version
+        id: bump
+        run: |
+          CURRENT_VERSION=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')
+          IFS='.' read -r MAJOR MINOR PATCH <<< "${CURRENT_VERSION%%+*}"
+          NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
+          sed -i "s/^version: .*/version: ${NEW_VERSION}/" pubspec.yaml
+          echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Bumped version: ${CURRENT_VERSION} -> ${NEW_VERSION}"
+
+      - name: Commit and tag version bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pubspec.yaml
+          git commit -m "chore(release): v${{ steps.bump.outputs.new_version }}"
+          git tag "v${{ steps.bump.outputs.new_version }}"
+
+      - name: Pub publish dry run
+        run: dart pub publish --dry-run
+
+      - name: Push version bump and tag
+        run: |
+          git push origin HEAD
+          git push origin "v${{ steps.bump.outputs.new_version }}"
+
+      - name: Publish to pub.dev
+        run: dart pub publish --force
