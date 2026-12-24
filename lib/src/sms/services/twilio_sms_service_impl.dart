@@ -137,6 +137,70 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
   }
 
   @override
+  Future<TwilioResponse> listMessageMedia({
+    required String messageSid,
+    required TwilioCreds twilioCreds,
+    String? pageSize,
+  }) async {
+    try {
+      return await _smsRepository.listMessageMedia(
+          messageSid: messageSid, twilioCreds: twilioCreds, pageSize: pageSize);
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to list message media", e, st);
+      throw TwilioFlutterException(
+          message: "Failed to list message media", thrownException: e);
+    }
+  }
+
+  @override
+  Future<TwilioResponse> getMessageMedia({
+    required String messageSid,
+    required String mediaSid,
+    required TwilioCreds twilioCreds,
+  }) async {
+    try {
+      return await _smsRepository.getMessageMedia(
+          messageSid: messageSid, mediaSid: mediaSid, twilioCreds: twilioCreds);
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to get message media", e, st);
+      throw TwilioFlutterException(
+          message: "Failed to get message media", thrownException: e);
+    }
+  }
+
+  @override
+  Future<TwilioResponse> deleteMessageMedia({
+    required String messageSid,
+    required String mediaSid,
+    required TwilioCreds twilioCreds,
+  }) async {
+    try {
+      return await _smsRepository.deleteMessageMedia(
+          messageSid: messageSid, mediaSid: mediaSid, twilioCreds: twilioCreds);
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to delete message media", e, st);
+      throw TwilioFlutterException(
+          message: "Failed to delete message media", thrownException: e);
+    }
+  }
+
+  @override
+  Future<TwilioResponse> submitMessageFeedback({
+    required String messageSid,
+    required TwilioCreds twilioCreds,
+    String outcome = 'confirmed',
+  }) async {
+    try {
+      return await _smsRepository.submitMessageFeedback(
+          messageSid: messageSid, twilioCreds: twilioCreds, outcome: outcome);
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to submit message feedback", e, st);
+      throw TwilioFlutterException(
+          message: "Failed to submit message feedback", thrownException: e);
+    }
+  }
+
+  @override
   Future<TwilioResponse> sendScheduledSms({
     required String toNumber,
     required String messageBody,

@@ -129,6 +129,38 @@ class TwilioFlutter {
         messageSid: messageSid, twilioCreds: _twilioCreds);
   }
 
+  /// Lists media attachments associated with [messageSid].
+  Future<TwilioResponse> listMessageMedia(
+    String messageSid, {
+    String? pageSize,
+  }) async {
+    return await _smsService.listMessageMedia(
+        messageSid: messageSid, twilioCreds: _twilioCreds, pageSize: pageSize);
+  }
+
+  /// Fetches a single media resource ([mediaSid]) for [messageSid].
+  Future<TwilioResponse> getMessageMedia(
+      String messageSid, String mediaSid) async {
+    return await _smsService.getMessageMedia(
+        messageSid: messageSid, mediaSid: mediaSid, twilioCreds: _twilioCreds);
+  }
+
+  /// Deletes a media resource ([mediaSid]) for [messageSid].
+  Future<TwilioResponse> deleteMessageMedia(
+      String messageSid, String mediaSid) async {
+    return await _smsService.deleteMessageMedia(
+        messageSid: messageSid, mediaSid: mediaSid, twilioCreds: _twilioCreds);
+  }
+
+  /// Submits delivery feedback ([outcome]: `'confirmed'` or `'unconfirmed'`) for [messageSid].
+  Future<TwilioResponse> submitMessageFeedback(
+    String messageSid, {
+    String outcome = 'confirmed',
+  }) async {
+    return await _smsService.submitMessageFeedback(
+        messageSid: messageSid, twilioCreds: _twilioCreds, outcome: outcome);
+  }
+
   ///	sendWhatsApp
   ///	 [toNumber] : The number to which whatsapp message has to be sent.
   ///	 [messageBody] : The content of the message to be sent (optional when using [contentSid] or [mediaUrl]).

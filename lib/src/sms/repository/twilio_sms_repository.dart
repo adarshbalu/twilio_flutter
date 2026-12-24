@@ -32,6 +32,30 @@ abstract class TwilioSmsRepository extends NetworkRepository {
   Future<TwilioResponse> redactSMS(
       {required String messageSid, required TwilioCreds twilioCreds});
 
+  Future<TwilioResponse> listMessageMedia({
+    required String messageSid,
+    required TwilioCreds twilioCreds,
+    String? pageSize,
+  });
+
+  Future<TwilioResponse> getMessageMedia({
+    required String messageSid,
+    required String mediaSid,
+    required TwilioCreds twilioCreds,
+  });
+
+  Future<TwilioResponse> deleteMessageMedia({
+    required String messageSid,
+    required String mediaSid,
+    required TwilioCreds twilioCreds,
+  });
+
+  Future<TwilioResponse> submitMessageFeedback({
+    required String messageSid,
+    required TwilioCreds twilioCreds,
+    String outcome = 'confirmed',
+  });
+
   Future<TwilioResponse> sendScheduledSms({
     required String toNumber,
     required String messageBody,

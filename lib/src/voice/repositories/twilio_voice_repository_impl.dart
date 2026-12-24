@@ -113,4 +113,201 @@ class TwilioVoiceRepositoryImpl extends TwilioVoiceRepository {
     logger.info("Updated call [$callSid]");
     return handleRequest(response: response, requestType: RequestType.POST);
   }
+
+  @override
+  Future<TwilioResponse> listRecordings({
+    required TwilioCreds twilioCreds,
+    String? callSid,
+    String? pageSize,
+  }) async {
+    final requestUrl = RequestUtils.generateRecordingsUrl(
+        twilioCreds.effectiveAccountSid,
+        callSid: callSid,
+        pageSize: pageSize);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.GET);
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> getRecording({
+    required TwilioCreds twilioCreds,
+    required String recordingSid,
+  }) async {
+    final requestUrl = RequestUtils.generateSpecificRecordingUrl(
+        twilioCreds.effectiveAccountSid, recordingSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.GET);
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> deleteRecording({
+    required TwilioCreds twilioCreds,
+    required String recordingSid,
+  }) async {
+    final requestUrl = RequestUtils.generateSpecificRecordingUrl(
+        twilioCreds.effectiveAccountSid, recordingSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.DELETE);
+    return handleRequest(response: response, requestType: RequestType.DELETE);
+  }
+
+  @override
+  Future<TwilioResponse> listTranscriptions({
+    required TwilioCreds twilioCreds,
+    String? pageSize,
+  }) async {
+    final requestUrl = RequestUtils.generateTranscriptionsUrl(
+        twilioCreds.effectiveAccountSid,
+        pageSize: pageSize);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.GET);
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> getTranscription({
+    required TwilioCreds twilioCreds,
+    required String transcriptionSid,
+  }) async {
+    final requestUrl = RequestUtils.generateSpecificTranscriptionUrl(
+        twilioCreds.effectiveAccountSid, transcriptionSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.GET);
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> deleteTranscription({
+    required TwilioCreds twilioCreds,
+    required String transcriptionSid,
+  }) async {
+    final requestUrl = RequestUtils.generateSpecificTranscriptionUrl(
+        twilioCreds.effectiveAccountSid, transcriptionSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.DELETE);
+    return handleRequest(response: response, requestType: RequestType.DELETE);
+  }
+
+  @override
+  Future<TwilioResponse> listConferences({
+    required TwilioCreds twilioCreds,
+    String? friendlyName,
+    String? status,
+    String? pageSize,
+  }) async {
+    final requestUrl = RequestUtils.generateConferencesUrl(
+        twilioCreds.effectiveAccountSid,
+        friendlyName: friendlyName,
+        status: status,
+        pageSize: pageSize);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.GET);
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> getConference({
+    required TwilioCreds twilioCreds,
+    required String conferenceSid,
+  }) async {
+    final requestUrl = RequestUtils.generateSpecificConferenceUrl(
+        twilioCreds.effectiveAccountSid, conferenceSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.GET);
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> updateConference({
+    required TwilioCreds twilioCreds,
+    required String conferenceSid,
+    required String status,
+  }) async {
+    final requestUrl = RequestUtils.generateSpecificConferenceUrl(
+        twilioCreds.effectiveAccountSid, conferenceSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: requestUrl,
+      headers: twilioCreds.headers,
+      body: {'Status': status},
+      requestType: RequestType.POST,
+    );
+    return handleRequest(response: response, requestType: RequestType.POST);
+  }
+
+  @override
+  Future<TwilioResponse> listConferenceParticipants({
+    required TwilioCreds twilioCreds,
+    required String conferenceSid,
+    bool? muted,
+    bool? hold,
+    String? pageSize,
+  }) async {
+    final requestUrl = RequestUtils.generateConferenceParticipantsUrl(
+      twilioCreds.effectiveAccountSid,
+      conferenceSid,
+      muted: muted,
+      hold: hold,
+      pageSize: pageSize,
+    );
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.GET);
+    return handleRequest(response: response, requestType: RequestType.GET);
+  }
+
+  @override
+  Future<TwilioResponse> updateConferenceParticipant({
+    required TwilioCreds twilioCreds,
+    required String conferenceSid,
+    required String callSid,
+    bool? muted,
+    bool? hold,
+  }) async {
+    final body = <String, String>{};
+    if (muted != null) body['Muted'] = muted.toString();
+    if (hold != null) body['Hold'] = hold.toString();
+    final requestUrl = RequestUtils.generateSpecificConferenceParticipantUrl(
+        twilioCreds.effectiveAccountSid, conferenceSid, callSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+      url: requestUrl,
+      headers: twilioCreds.headers,
+      body: body,
+      requestType: RequestType.POST,
+    );
+    return handleRequest(response: response, requestType: RequestType.POST);
+  }
+
+  @override
+  Future<TwilioResponse> kickConferenceParticipant({
+    required TwilioCreds twilioCreds,
+    required String conferenceSid,
+    required String callSid,
+  }) async {
+    final requestUrl = RequestUtils.generateSpecificConferenceParticipantUrl(
+        twilioCreds.effectiveAccountSid, conferenceSid, callSid);
+    final http.Response response = await NetworkHelper.handleNetworkRequest(
+        url: requestUrl,
+        headers: twilioCreds.headers,
+        requestType: RequestType.DELETE);
+    return handleRequest(response: response, requestType: RequestType.DELETE);
+  }
 }
