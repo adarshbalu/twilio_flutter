@@ -9,8 +9,8 @@ import 'package:twilio_flutter/src/shared/enums/response_state.dart';
 class TwilioResponse {
   final int responseCode;
   final ResponseState responseState;
-  late ErrorData? errorData;
-  late Map<String, dynamic>? metadata;
+  final ErrorData? errorData;
+  final Map<String, dynamic>? metadata;
 
   @override
   String toString() {
