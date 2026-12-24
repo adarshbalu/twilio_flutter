@@ -27,8 +27,7 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
     } on HttpCallException catch (e, st) {
       logger.warning("Failed to Create Verification Service", e, st);
       throw TwilioFlutterException(
-          message: "Failed to Create Verification Service",
-          thrownException: e);
+          message: "Failed to Create Verification Service", thrownException: e);
     } on Exception catch (e, st) {
       logger.severe(
           "Unknown Error: Failed to Create Verification Service", e, st);

@@ -9,15 +9,18 @@ void main() {
     final whatsAppValidator = TwilioWhatsAppValidator();
 
     test('validateNullNumber throws when null and passes when non-null', () {
-      expect(() => smsValidator.validateNullNumber(null, 'to'), throwsException);
+      expect(
+          () => smsValidator.validateNullNumber(null, 'to'), throwsException);
       expect(() => smsValidator.validateNullNumber('+15551234567', 'to'),
           returnsNormally);
     });
 
     test('validatePhoneNumber accepts valid E.164 numbers of varying lengths',
         () {
-      expect(() => smsValidator.validateNumber('+14155552671'), returnsNormally);
-      expect(() => smsValidator.validateNumber('+442071838750'), returnsNormally);
+      expect(
+          () => smsValidator.validateNumber('+14155552671'), returnsNormally);
+      expect(
+          () => smsValidator.validateNumber('+442071838750'), returnsNormally);
       expect(() => smsValidator.validateNumber('+6591234567'), returnsNormally);
       expect(() => whatsAppValidator.validateFromNumber('+919876543210'),
           returnsNormally);
@@ -33,8 +36,10 @@ void main() {
     });
 
     test('validateDateTime accepts ISO-8601 > 15 minutes in future', () {
-      final future =
-          DateTime.now().toUtc().add(const Duration(minutes: 20)).toIso8601String();
+      final future = DateTime.now()
+          .toUtc()
+          .add(const Duration(minutes: 20))
+          .toIso8601String();
       expect(() => smsValidator.validateDateTime(future), returnsNormally);
       expect(() => whatsAppValidator.validateDateTime(future), returnsNormally);
     });
@@ -44,8 +49,10 @@ void main() {
       expect(() => smsValidator.validateDateTime('not-a-date'),
           throwsFormatException);
 
-      final tooSoon =
-          DateTime.now().toUtc().add(const Duration(minutes: 5)).toIso8601String();
+      final tooSoon = DateTime.now()
+          .toUtc()
+          .add(const Duration(minutes: 5))
+          .toIso8601String();
       expect(
         () => smsValidator.validateDateTime(tooSoon),
         throwsA(
@@ -66,7 +73,8 @@ void main() {
           returnsNormally);
       expect(() => smsValidator.validateAlphanumericSenderId('123456'),
           throwsFormatException);
-      expect(() => smsValidator.validateAlphanumericSenderId('TooLongBrandName'),
+      expect(
+          () => smsValidator.validateAlphanumericSenderId('TooLongBrandName'),
           throwsFormatException);
       expect(() => smsValidator.validateAlphanumericSenderId('My@Brand!'),
           throwsFormatException);

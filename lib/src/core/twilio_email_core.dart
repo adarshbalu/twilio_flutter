@@ -13,8 +13,8 @@ class TwilioEmail {
   TwilioEmail({required String apiKey}) {
     registerServices();
     _headers = RequestUtils.generateBearerJsonHeaders(apiKey);
-    _emailService = locator.get<TwilioEmailService>(
-        instanceName: "TwilioEmailServiceImpl");
+    _emailService =
+        locator.get<TwilioEmailService>(instanceName: "TwilioEmailServiceImpl");
   }
 
   /// Sends an email via Twilio SendGrid.

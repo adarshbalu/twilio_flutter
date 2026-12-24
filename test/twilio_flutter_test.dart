@@ -104,7 +104,8 @@ void main() {
       );
       expect(invalidRes.responseState, ResponseState.FAILED);
       expect(invalidRes.metadata?['status'], 'pending');
-      expect(invalidRes.errorData?.message, contains('invalid or expired code'));
+      expect(
+          invalidRes.errorData?.message, contains('invalid or expired code'));
     });
 
     test('sendWhatsApp supports mediaUrl and contentSid templates', () async {
@@ -180,7 +181,8 @@ void main() {
         if (request.url.path.endsWith('/Services')) {
           return http.Response(jsonEncode({'sid': 'VA_NEW'}), 201);
         }
-        return http.Response(jsonEncode({'sid': 'SM_ONE', 'status': 'pending'}), 200);
+        return http.Response(
+            jsonEncode({'sid': 'SM_ONE', 'status': 'pending'}), 200);
       });
       locator.registerSingleton<http.Client>(mockClient,
           instanceName: 'http.client');
@@ -194,7 +196,8 @@ void main() {
 
       final smsRes = await twilio.getSMS('SM_ONE');
       expect(smsRes.responseState, ResponseState.SUCCESS);
-      expect(requests[0].url.path, '/2010-04-01/Accounts/AC123/Messages/SM_ONE.json');
+      expect(requests[0].url.path,
+          '/2010-04-01/Accounts/AC123/Messages/SM_ONE.json');
 
       final svcRes =
           await twilio.createVerificationService(serviceName: 'AuthSvc');
@@ -210,12 +213,14 @@ void main() {
   });
 
   group('TwilioMessagingService with MockClient', () {
-    test('sendSms, cancelScheduledSms, sendWhatsAppMessage, and cancelScheduledWhatsAppMessage work',
+    test(
+        'sendSms, cancelScheduledSms, sendWhatsAppMessage, and cancelScheduledWhatsAppMessage work',
         () async {
       final requests = <http.Request>[];
       final mockClient = MockClient((request) async {
         requests.add(request);
-        return http.Response(jsonEncode({'sid': 'SM_MS', 'status': 'canceled'}), 200);
+        return http.Response(
+            jsonEncode({'sid': 'SM_MS', 'status': 'canceled'}), 200);
       });
       locator.registerSingleton<http.Client>(mockClient,
           instanceName: 'http.client');
@@ -259,8 +264,10 @@ void main() {
         messagingServiceSid: 'MG123',
       );
 
-      final sendAt =
-          DateTime.now().toUtc().add(const Duration(minutes: 25)).toIso8601String();
+      final sendAt = DateTime.now()
+          .toUtc()
+          .add(const Duration(minutes: 25))
+          .toIso8601String();
 
       await service.sendScheduledSms(
         toNumber: '+15559998888',
