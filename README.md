@@ -40,7 +40,7 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 - Twilio Number
 - Auth Token
 - Messaging Service SID (Optional, required for features like scheduled messages)
-- Veridication service SID (Optional, required for Twilio verify feature)
+- Verification service SID (Optional, required for Twilio verify feature)
 
 
 ## Features and service list
@@ -51,6 +51,10 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 | **TwilioFlutter**          | Send WhatsApp message             | Send whatsApp message to any number  from assigned Twilio number          |
 | **TwilioFlutter**          | Get SMS list                      | Get all SMS from the account                  |
 | **TwilioFlutter**          | Get SMS details                   | Get all data related to a single SMS resource |
+| **TwilioFlutter**          | Create verification service       | Create a Twilio Verify service |
+| **TwilioFlutter**          | Send verification code            | Send verification code via SMS, WhatsApp, or Call |
+| **TwilioFlutter**          | Verify code                       | Check verification code for a recipient |
+| **TwilioFlutter**          | Change default Twilio number      | Update the default Twilio number |
 | **TwilioMessagingService** | Send scheduled SMS                | Send SMS messages according to a time set, message will be sent from the service pool or send from custom number    |
 | **TwilioMessagingService** | Cancel scheduled SMS              | Cancel scheduled SMS message                  |
 | **TwilioMessagingService** | Send scheduled whatsapp message   | Send WhatsApp message according to a time set, message will be sent from the service pool  or send from custom number|
@@ -58,6 +62,7 @@ Please find the following values from [Twilio Console](https://console.twilio.co
 | **TwilioMessagingService** | Send SMS                | Send SMS message using messaging service, message will be sent from the service pool or send from custom number    |
 | **TwilioMessagingService** | Send whatsapp message   | Send WhatsApp message, message will be sent from the service pool or send from custom number |
 | **TwilioMessenger** | Send FB messenger message   | Send FB messenger message |
+| **TwilioMessenger** | Change default Messenger ID | Update the default FB page ID |
 
 ---
 
@@ -153,7 +158,7 @@ Recipient: can be mobile number, email etc depending on channel.
 
 #### Verify code
 
-To verify a code use the `verify_code()` method by passing the code input.
+To verify a code use the `verifyCode()` method by passing the code input.
 
 ```dart
 TwilioResponse response = await twilioFlutter.verifyCode(verificationServiceId:'sid',
@@ -172,7 +177,7 @@ The following are the common services provided by TwilioFlutter.
 The `twilioFlutter.getSmsList()` can be used to view all the SMS messages that was sent using the twilio account, an optional `pageSize` parameter can be passed which defaults to 20.
 
 ```dart
-final TwilioResponse response = await twilioFlutter.getSmsList({String pageSize}); //pageSize defaults to 20
+final TwilioResponse response = await twilioFlutter.getSmsList(pageSize: '20'); //pageSize defaults to 20
 ```
 
 #### View Single Message
@@ -209,7 +214,7 @@ The following are the SMS related features in **TwilioMessagingService**.
 
 #### Send SMS using Messaging service
 
-`twilioMessagingService.sendSMS()` can be used to send SMS with required message body to any mobile number by providing the number and proper country code. There is two ways to use the function:
+`twilioMessagingService.sendSMS()` can be used to send SMS with required message body to any mobile number by providing the number and proper country code. There are two ways to use the function:
 
 - Use sendSMS with the recipient number and message body using the default `twilioNumber`.
 
@@ -231,7 +236,7 @@ fromNumber:''// replace with Mobile Number(With country code)
 
 #### Send Scheduled SMS Message
 
-Scheduled messages can be sent using `twilioMessagingService.sendScheduledSms()` if the `sendAt` is at least 15 after the current time.
+Scheduled messages can be sent using `twilioMessagingService.sendScheduledSms()` if the `sendAt` is at least 15 minutes after the current time.
 
 ```dart
 TwilioResponse response = await twilioMessagingService.sendScheduledSms(
@@ -247,7 +252,7 @@ sendAt:'2024-02-18T16:18:55Z'
 Scheduled SMS can be cancelled using the messageSid with `twilioMessagingService.cancelScheduledSms()`.
 
 ```dart
-TwilioResponse response = await twilioMessagingService.cancelScheduledSms(messageSID:''// replace with message SID);
+TwilioResponse response = await twilioMessagingService.cancelScheduledSms(messageSid: ''); // replace with message SID
 ```
 
 
@@ -264,7 +269,7 @@ messageBody : 'hello world');
 
 #### Send Scheduled WhatsApp Message
 
-Scheduled messages can be sent using `twilioMessagingService.sendScheduledWhatsAppMessage()` if the `sendAt` is at least 15 after the current time.
+Scheduled messages can be sent using `twilioMessagingService.sendScheduledWhatsAppMessage()` if the `sendAt` is at least 15 minutes after the current time.
 
 ```dart
 TwilioResponse response = await twilioMessagingService.sendScheduledWhatsAppMessage(
@@ -280,8 +285,7 @@ sendAt:'2024-02-18T16:18:55Z'
 Scheduled whatsapp messages can be cancelled using the messageSid with `twilioMessagingService.cancelScheduledWhatsAppMessage()`.
 
 ```dart
-TwilioResponse response = await twilioMessagingService.cancelScheduledWhatsAppMessage(messageSID:''// replace with message SID
-);
+TwilioResponse response = await twilioMessagingService.cancelScheduledWhatsAppMessage(messageSid: ''); // replace with message SID
 ```
 ----
 
@@ -298,7 +302,7 @@ final TwilioMessenger twilioMessenger = TwilioMessenger(
 
 ### Send Messenger text
 
-Send Messenger text message using the `send_messenger()` method.
+Send Messenger text message using the `sendMessenger()` method.
 
 ```dart
 TwilioResponse response = await twilioMessenger.sendMessenger(recipient:'',
@@ -323,7 +327,7 @@ All the function calls from all the services will return a `TwilioResponse` Obje
 - code
 - status
 - message
-- more_info
+- moreInfo
 
 
 ----
@@ -364,7 +368,7 @@ our [GitHub](https://github.com/adarshbalu/twilio_flutter/issues) page.
 ## Want to contribute
 
 If you would like to contribute to the plugin (e.g. by improving the documentation, solving a bug or adding a cool new
-feature), please carefully review our [contribution guide](CONTRIBUTING.md) and send us your [pull request](https://github.com/adarshbalu/twilio_flutter/pulls).
+feature), please open an [issue](https://github.com/adarshbalu/twilio_flutter/issues) or send us your [pull request](https://github.com/adarshbalu/twilio_flutter/pulls).
 
 
 ## Author

@@ -16,7 +16,7 @@ class TwilioResponse {
   String toString() {
     return 'TwilioResponse{responseCode: $responseCode,'
         ' responseState: $responseState, '
-        'exception: $errorData, '
+        'errorData: $errorData, '
         'metadata: $metadata}';
   }
 

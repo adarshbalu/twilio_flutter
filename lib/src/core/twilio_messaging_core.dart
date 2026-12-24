@@ -62,7 +62,7 @@ class TwilioMessagingService {
   /// [fromNumber] : Optional, if the message has to be sent from a specific number
   /// This requires a Messaging service SID registered with twilio and
   /// Returns
-  ///	201 -> message scheduled successfully.
+  ///	201 -> message sent successfully.
   ///
   ///	For more status codes refer
   /// * https://www.twilio.com/docs/api/errors
@@ -83,7 +83,7 @@ class TwilioMessagingService {
   /// [fromNumber] : Optional, if required to send from specific number
   /// This requires a Messaging service SID registered with twilio and
   /// Returns
-  ///	201 -> message scheduled successfully.
+  ///	201 -> message sent successfully.
   ///
   ///	For more status codes refer
   /// * https://www.twilio.com/docs/api/errors

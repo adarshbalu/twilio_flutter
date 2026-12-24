@@ -1,0 +1,134 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:test/test.dart';
+import 'package:twilio_flutter/src/shared/services/service_locator.dart';
+import 'package:twilio_flutter/twilio_flutter.dart';
+
+void main() {
+  tearDown(() async {
+    await locator.reset();
+  });
+
+  group('TwilioFlutter with MockClient', () {
+    test('sendSMS and getSmsList work end-to-end', () async {
+      final mockClient = MockClient((request) async {
+        if (request.method == 'POST') {
+          expect(request.bodyFields['From'], '+15550001111');
+          expect(request.bodyFields['To'], '+15559998888');
+          expect(request.bodyFields['Body'], 'Hello');
+          return http.Response(jsonEncode({'sid': 'SM1'}), 201);
+        }
+        expect(request.url.queryParameters['PageSize'], '10');
+        return http.Response(jsonEncode({'messages': []}), 200);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final twilio = TwilioFlutter(
+        accountSid: 'AC123',
+        authToken: 'token',
+        twilioNumber: '+15550000000',
+      );
+
+      final sendRes = await twilio.sendSMS(
+        toNumber: '+15559998888',
+        messageBody: 'Hello',
+        fromNumber: '+15550001111',
+      );
+      expect(sendRes.responseState, ResponseState.SUCCESS);
+      expect(sendRes.metadata?['sid'], 'SM1');
+
+      final listRes = await twilio.getSmsList(pageSize: '10');
+      expect(listRes.responseState, ResponseState.SUCCESS);
+      expect(listRes.metadata?['messages'], isEmpty);
+    });
+
+    test('sendWhatsApp forwards custom fromNumber', () async {
+      final mockClient = MockClient((request) async {
+        expect(request.bodyFields['From'], 'whatsapp:+15550002222');
+        expect(request.bodyFields['To'], 'whatsapp:+15559998888');
+        return http.Response(jsonEncode({'sid': 'SM2'}), 201);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final twilio = TwilioFlutter(
+        accountSid: 'AC123',
+        authToken: 'token',
+        twilioNumber: '+15550000000',
+      );
+
+      final res = await twilio.sendWhatsApp(
+        toNumber: '+15559998888',
+        messageBody: 'Hi WA',
+        fromNumber: '+15550002222',
+      );
+      expect(res.responseState, ResponseState.SUCCESS);
+    });
+  });
+
+  group('TwilioMessagingService with MockClient', () {
+    test('sendScheduledSms and sendScheduledWhatsAppMessage forward fromNumber',
+        () async {
+      final bodies = <Map<String, String>>[];
+      final mockClient = MockClient((request) async {
+        bodies.add(request.bodyFields);
+        return http.Response(jsonEncode({'sid': 'SM3'}), 201);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final service = TwilioMessagingService(
+        accountSid: 'AC123',
+        authToken: 'token',
+        messagingServiceSid: 'MG123',
+      );
+
+      final sendAt =
+          DateTime.now().toUtc().add(const Duration(minutes: 25)).toIso8601String();
+
+      await service.sendScheduledSms(
+        toNumber: '+15559998888',
+        messageBody: 'Scheduled SMS',
+        sendAt: sendAt,
+        fromNumber: '+15550003333',
+      );
+      await service.sendScheduledWhatsAppMessage(
+        toNumber: '+15559998888',
+        messageBody: 'Scheduled WA',
+        sendAt: sendAt,
+        fromNumber: '+15550004444',
+      );
+
+      expect(bodies[0]['From'], '+15550003333');
+      expect(bodies[0]['ScheduleType'], 'fixed');
+      expect(bodies[1]['From'], 'whatsapp:+15550004444');
+    });
+  });
+
+  group('TwilioMessenger with MockClient', () {
+    test('sendMessenger prefixes messenger: on From and To', () async {
+      final mockClient = MockClient((request) async {
+        expect(request.bodyFields['From'], 'messenger:page123');
+        expect(request.bodyFields['To'], 'messenger:user456');
+        return http.Response(jsonEncode({'sid': 'SM4'}), 201);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final messenger = TwilioMessenger(
+        accountSid: 'AC123',
+        authToken: 'token',
+        messengerId: 'page123',
+      );
+
+      final res = await messenger.sendMessenger(
+        recipient: 'user456',
+        messageBody: 'Hi FB',
+      );
+      expect(res.responseState, ResponseState.SUCCESS);
+    });
+  });
+}
