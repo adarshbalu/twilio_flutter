@@ -1,3 +1,7 @@
+## [1.0.1] 2026-12-24
+
+- Release v1.0.1
+
 ## [1.0.0] 2026-12-25
 
 - **Major release**: Requires Dart SDK `>=3.0.0 <4.0.0` and upgrades `get_it` support up to `9.3.0`
