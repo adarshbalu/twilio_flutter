@@ -31,8 +31,9 @@ class TwilioResponse {
       required int responseCode,
       ErrorData? errorData}) {
     ResponseState responseState = ResponseState.FAILED;
-    if (responseCode == 200 || responseCode == 201)
+    if (responseCode >= 200 && responseCode < 300) {
       responseState = ResponseState.SUCCESS;
+    }
     return TwilioResponse(
         responseCode: responseCode,
         responseState: responseState,

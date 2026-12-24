@@ -234,4 +234,52 @@ void main() {
       expect(res.responseState, ResponseState.SUCCESS);
     });
   });
+
+  group('TwilioEmail with MockClient', () {
+    test('sendEmail sends SendGrid JSON payload and handles 202 Accepted',
+        () async {
+      late Map<String, dynamic> capturedPayload;
+      late Map<String, String> capturedHeaders;
+      final mockClient = MockClient((request) async {
+        expect(request.url.toString(), 'https://api.sendgrid.com/v3/mail/send');
+        capturedHeaders = request.headers;
+        capturedPayload = jsonDecode(request.body) as Map<String, dynamic>;
+        return http.Response('', 202);
+      });
+      locator.registerSingleton<http.Client>(mockClient,
+          instanceName: 'http.client');
+
+      final email = TwilioEmail(apiKey: 'SG.test-key');
+      final res = await email.sendEmail(
+        fromEmail: 'from@example.com',
+        fromName: 'Sender',
+        toEmail: 'to@example.com',
+        toName: 'Recipient',
+        subject: 'Hello',
+        textBody: 'Hi there',
+        htmlBody: '<p>Hi there</p>',
+      );
+
+      expect(res.responseState, ResponseState.SUCCESS);
+      expect(res.responseCode, 202);
+      expect(capturedHeaders['Authorization'], 'Bearer SG.test-key');
+      expect(capturedPayload['subject'], 'Hello');
+      expect(capturedPayload['from'],
+          {'email': 'from@example.com', 'name': 'Sender'});
+      expect((capturedPayload['content'] as List).length, 2);
+    });
+
+    test('sendEmail throws TwilioFlutterException when body is missing',
+        () async {
+      final email = TwilioEmail(apiKey: 'SG.test-key');
+      expect(
+        () => email.sendEmail(
+          fromEmail: 'from@example.com',
+          toEmail: 'to@example.com',
+          subject: 'Empty',
+        ),
+        throwsA(isA<TwilioFlutterException>()),
+      );
+    });
+  });
 }
