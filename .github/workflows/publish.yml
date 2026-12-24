@@ -32,13 +32,25 @@ jobs:
       - name: Run unit tests
         run: dart test
 
-      - name: Bump patch version
+      - name: Bump patch version and update CHANGELOG.md
         id: bump
         run: |
           CURRENT_VERSION=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')
           IFS='.' read -r MAJOR MINOR PATCH <<< "${CURRENT_VERSION%%+*}"
           NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
           sed -i "s/^version: .*/version: ${NEW_VERSION}/" pubspec.yaml
+          RELEASE_DATE=$(date -u +%Y-%m-%d)
+          if ! grep -q "## \[${NEW_VERSION}\]" CHANGELOG.md; then
+            TMP_CHANGELOG=$(mktemp)
+            {
+              echo "## [${NEW_VERSION}] ${RELEASE_DATE}"
+              echo ""
+              echo "- Release v${NEW_VERSION}"
+              echo ""
+              cat CHANGELOG.md
+            } > "$TMP_CHANGELOG"
+            mv "$TMP_CHANGELOG" CHANGELOG.md
+          fi
           echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
           echo "Bumped version: ${CURRENT_VERSION} -> ${NEW_VERSION}"
 
@@ -46,7 +58,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pubspec.yaml
+          git add pubspec.yaml CHANGELOG.md
           git commit -m "chore(release): v${{ steps.bump.outputs.new_version }}"
           git tag "v${{ steps.bump.outputs.new_version }}"
 
