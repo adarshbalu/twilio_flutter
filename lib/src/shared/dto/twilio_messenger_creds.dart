@@ -6,15 +6,18 @@ class TwilioMessengerCreds {
   /// [messengerId]: Facebook page ID from which the message needs to be sent
   /// [url] : Generated URL
   /// [cred]: Generated Auth String
+  /// [headers]: Precomputed HTTP Basic auth headers
   final String accountSid, authToken;
-  late String url, cred;
+  late final String url, cred;
+  late final Map<String, String> headers;
   String messengerId;
 
   TwilioMessengerCreds(
       {required this.accountSid,
       required this.authToken,
       required this.messengerId}) {
-    this.url = RequestUtils.generateMessagesUrl(accountSid);
-    this.cred = RequestUtils.generateAuthString(accountSid, authToken);
+    url = RequestUtils.generateMessagesUrl(accountSid);
+    cred = RequestUtils.generateAuthString(accountSid, authToken);
+    headers = RequestUtils.generateHeaderWithBase64(cred);
   }
 }

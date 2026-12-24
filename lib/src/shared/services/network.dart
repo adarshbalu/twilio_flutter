@@ -10,11 +10,13 @@ import '../utils/log_helper.dart';
 
 class NetworkHelper {
   static final logger = LogHelper(className: 'NetworkHelper');
+  static final http.Client _defaultClient = http.Client();
+  static const Duration _requestTimeout = Duration(seconds: 30);
 
   static http.Client get _client =>
       locator.isRegistered<http.Client>(instanceName: "http.client")
           ? locator.get<http.Client>(instanceName: "http.client")
-          : http.Client();
+          : _defaultClient;
 
   static Future<http.Response> handleNetworkRequest(
       {required String url,
@@ -35,8 +37,9 @@ class NetworkHelper {
   static Future<http.Response> getRequest(
       String url, Map<String, String> headers) async {
     try {
-      final http.Response response =
-          await _client.get(Uri.parse(url), headers: headers);
+      final http.Response response = await _client
+          .get(Uri.parse(url), headers: headers)
+          .timeout(_requestTimeout);
       return response;
     } on Exception catch (e) {
       throw HttpCallException(
@@ -48,8 +51,9 @@ class NetworkHelper {
   static Future<http.Response> createRequest(String url,
       Map<String, String> headers, Map<String, dynamic> body) async {
     try {
-      final http.Response response =
-          await _client.post(Uri.parse(url), headers: headers, body: body);
+      final http.Response response = await _client
+          .post(Uri.parse(url), headers: headers, body: body)
+          .timeout(_requestTimeout);
       return response;
     } on Exception catch (e) {
       throw HttpCallException(

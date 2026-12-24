@@ -8,6 +8,7 @@ import 'package:twilio_flutter/src/shared/exceptions/http_exception.dart';
 import 'package:twilio_flutter/src/shared/services/network.dart';
 import 'package:twilio_flutter/src/shared/services/network_repository.dart';
 import 'package:twilio_flutter/src/shared/services/service_locator.dart';
+import 'package:twilio_flutter/src/shared/utils/request_utils.dart';
 import 'package:twilio_flutter/twilio_flutter.dart';
 
 class _TestRepository extends NetworkRepository {}
@@ -106,6 +107,16 @@ void main() {
       expect(res.responseCode, 502);
       expect(res.errorData?.message, 'Bad Gateway');
       expect(res.errorData?.status, 502);
+    });
+  });
+
+  group('RequestUtils URL encoding', () {
+    test('encodes path segments and query parameters safely', () {
+      final url = RequestUtils.generateSpecificSmsUrl('AC../123', 'SM/456');
+      expect(url, contains('Accounts/AC..%2F123/Messages/SM%2F456.json'));
+
+      final listUrl = RequestUtils.generateSmsListUrl('AC123', '10&From=evil');
+      expect(listUrl, endsWith('?PageSize=10%26From%3Devil'));
     });
   });
 }

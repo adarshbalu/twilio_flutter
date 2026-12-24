@@ -28,16 +28,18 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
       required TwilioCreds twilioCreds,
       String? fromNumber}) async {
     try {
-      logger.info("SMS Initiated from [${fromNumber ?? twilioCreds.twilioNumber}]");
+      logger.info("SMS Initiated");
       return await _smsRepository.sendSMS(
           toNumber: toNumber,
           messageBody: messageBody,
           twilioCreds: twilioCreds,
           fromNumber: fromNumber);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Send SMS", e, st);
       throw TwilioFlutterException(
           message: "Failed to Send SMS", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to Send SMS", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Send SMS", thrownException: e);
     }
@@ -51,10 +53,12 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
           .info("Get SMS List Initiated with Page Size: [${pageSize ?? '20'}]");
       return await _smsRepository.getSmsList(
           pageSize: pageSize ?? '20', twilioCreds: twilioCreds);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Get SMS list", e, st);
       throw TwilioFlutterException(
           message: "Failed to Get SMS list", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to Get SMS List", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Get SMS List", thrownException: e);
     }
@@ -67,10 +71,12 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
       logger.info("Get SMS Details Initiated for message: [${messageSID}]");
       return await _smsRepository.getSmsData(
           messageSID: messageSID, twilioCreds: twilioCreds);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Get SMS data", e, st);
       throw TwilioFlutterException(
           message: "Failed to Get SMS data", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to Get SMS data", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Get SMS data", thrownException: e);
     }
@@ -93,10 +99,12 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
           twilioCreds: twilioCreds,
           sendAt: sendAt,
           fromNumber: fromNumber);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Send scheduled SMS", e, st);
       throw TwilioFlutterException(
           message: "Failed to Send scheduled SMS", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to Send scheduled SMS", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Send scheduled SMS",
           thrownException: e);
@@ -111,10 +119,12 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
       logger.info("Cancel Scheduled SMS initiated for : [${messageSid}]");
       return await _smsRepository.cancelScheduledSms(
           messageSid: messageSid, twilioCreds: twilioCreds);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to cancel scheduled SMS", e, st);
       throw TwilioFlutterException(
           message: "Failed to cancel scheduled SMS", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to cancel scheduled SMS", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to cancel scheduled SMS",
           thrownException: e);
@@ -135,10 +145,13 @@ class TwilioSMSServiceImpl extends TwilioSMSService {
           messageBody: messageBody,
           twilioCreds: twilioCreds,
           fromNumber: fromNumber);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Send SMS via messaging service", e, st);
       throw TwilioFlutterException(
           message: "Failed to Send SMS", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe(
+          "Unknown Error: Failed to Send SMS via messaging service", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Send SMS", thrownException: e);
     }

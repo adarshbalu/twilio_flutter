@@ -11,28 +11,33 @@ class RequestUtils {
   static String get messagesVersion => _messagesVersion;
 
   static String generateMessagesUrl(String accountSid) {
-    return '${_messagesBaseUri}/${_messagesVersion}/Accounts/$accountSid/Messages.json';
+    final encodedSid = Uri.encodeComponent(accountSid);
+    return '$_messagesBaseUri/$_messagesVersion/Accounts/$encodedSid/Messages.json';
   }
 
   static String generateCreateVerifyServiceUrl() {
-    return '${_verifyBaseUri}/${_verifyVersion}/Services';
+    return '$_verifyBaseUri/$_verifyVersion/Services';
   }
 
   static String generateSendVerifyCodeUrl(String verificationServiceId) {
-    return '${_verifyBaseUri}/${_verifyVersion}/Services/$verificationServiceId/Verifications';
+    final encodedId = Uri.encodeComponent(verificationServiceId);
+    return '$_verifyBaseUri/$_verifyVersion/Services/$encodedId/Verifications';
   }
 
   static String generateVerifyCodeUrl(String verificationServiceId) {
-    return '${_verifyBaseUri}/${_verifyVersion}/Services/$verificationServiceId/VerificationCheck';
+    final encodedId = Uri.encodeComponent(verificationServiceId);
+    return '$_verifyBaseUri/$_verifyVersion/Services/$encodedId/VerificationCheck';
   }
 
   static String generateSmsListUrl(String accountSid, String pageSize) {
-    return generateMessagesUrl(accountSid) + '?PageSize=$pageSize';
+    final encodedPageSize = Uri.encodeQueryComponent(pageSize);
+    return '${generateMessagesUrl(accountSid)}?PageSize=$encodedPageSize';
   }
 
   static String generateSpecificSmsUrl(String accountSid, String messageSid) {
-    return '${_messagesBaseUri}/${_messagesVersion}/Accounts/${accountSid}/Messages/${messageSid}' +
-        '.json';
+    final encodedAccountSid = Uri.encodeComponent(accountSid);
+    final encodedMessageSid = Uri.encodeComponent(messageSid);
+    return '$_messagesBaseUri/$_messagesVersion/Accounts/$encodedAccountSid/Messages/$encodedMessageSid.json';
   }
 
   static String generateAuthString(String accountSid, String authToken) {
@@ -40,8 +45,9 @@ class RequestUtils {
   }
 
   static Map<String, String> generateHeaderWithBase64(String cred) {
-    var bytes = utf8.encode(cred);
-    var base64Str = base64.encode(bytes);
-    return {'Authorization': 'Basic $base64Str', 'Accept': 'application/json'};
+    final bytes = utf8.encode(cred);
+    final base64Str = base64.encode(bytes);
+    return Map.unmodifiable(
+        {'Authorization': 'Basic $base64Str', 'Accept': 'application/json'});
   }
 }

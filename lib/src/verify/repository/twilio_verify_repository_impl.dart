@@ -13,8 +13,7 @@ class TwilioVerifyRepositoryImpl extends TwilioVerifyRepository {
   @override
   Future<TwilioResponse> createVerificationService(
       {required TwilioCreds twilioCreds, required String serviceName}) async {
-    final headers =
-        RequestUtils.generateHeaderWithBase64(twilioCreds.authString);
+    final headers = twilioCreds.headers;
     final body = {
       'FriendlyName': serviceName,
     };
@@ -31,8 +30,7 @@ class TwilioVerifyRepositoryImpl extends TwilioVerifyRepository {
       required String verificationServiceId,
       required String recipient,
       required String verificationChannel}) async {
-    final headers =
-        RequestUtils.generateHeaderWithBase64(twilioCreds.authString);
+    final headers = twilioCreds.headers;
     final body = {'To': recipient, 'Channel': verificationChannel};
     final String url =
         RequestUtils.generateSendVerifyCodeUrl(verificationServiceId);
@@ -48,8 +46,7 @@ class TwilioVerifyRepositoryImpl extends TwilioVerifyRepository {
       required String verificationServiceId,
       required String recipient,
       required String code}) async {
-    final headers =
-        RequestUtils.generateHeaderWithBase64(twilioCreds.authString);
+    final headers = twilioCreds.headers;
     final body = {'To': recipient, 'Code': code};
     final String url =
         RequestUtils.generateVerifyCodeUrl(verificationServiceId);

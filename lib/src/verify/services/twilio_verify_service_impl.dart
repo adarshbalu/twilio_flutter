@@ -24,11 +24,14 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
       logger.info("Create Verification Initiated for [$serviceName]");
       return await _twilioVerifyRepository.createVerificationService(
           twilioCreds: twilioCreds, serviceName: serviceName);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Create Verification Service", e, st);
       throw TwilioFlutterException(
           message: "Failed to Create Verification Service",
           thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe(
+          "Unknown Error: Failed to Create Verification Service", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Create Verification Service",
           thrownException: e);
@@ -48,10 +51,12 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
           recipient: recipient,
           verificationChannel: verificationChannel.name.toLowerCase(),
           verificationServiceId: verificationServiceId);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Send Verification code", e, st);
       throw TwilioFlutterException(
           message: "Failed to Send Verification code", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to Send Verification code", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Send Verification code",
           thrownException: e);
@@ -71,10 +76,12 @@ class TwilioVerifyServiceImpl extends TwilioVerifyService {
           recipient: recipient,
           code: code,
           verificationServiceId: verificationServiceId);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to verify code", e, st);
       throw TwilioFlutterException(
           message: "Failed to Send verify code", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to verify Verification code", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to verify Verification code",
           thrownException: e);

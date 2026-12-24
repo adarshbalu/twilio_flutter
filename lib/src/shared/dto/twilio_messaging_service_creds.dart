@@ -6,14 +6,17 @@ class TwilioMessagingServiceCreds {
   /// [messagingServiceSid]: Twilio messaging service sid
   /// [url] : Generated URL
   /// [cred]: Generated Auth String
+  /// [headers]: Precomputed HTTP Basic auth headers
   final String accountSid, authToken, messagingServiceSid;
-  late String url, cred;
+  late final String url, cred;
+  late final Map<String, String> headers;
 
   TwilioMessagingServiceCreds(
       {required this.accountSid,
       required this.authToken,
       required this.messagingServiceSid}) {
-    this.url = RequestUtils.generateMessagesUrl(accountSid);
-    this.cred = RequestUtils.generateAuthString(accountSid, authToken);
+    url = RequestUtils.generateMessagesUrl(accountSid);
+    cred = RequestUtils.generateAuthString(accountSid, authToken);
+    headers = RequestUtils.generateHeaderWithBase64(cred);
   }
 }

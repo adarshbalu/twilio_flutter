@@ -1,14 +1,18 @@
 import 'package:logging/logging.dart';
 
+/// Structured logger wrapper backed by `package:logging`.
 class LogHelper {
-  String _className;
-  late Logger _logger;
+  final Logger _logger;
 
-  LogHelper({required String className}) : _className = className {
-    _logger = Logger(this._className);
-  }
+  LogHelper({required String className}) : _logger = Logger(className);
 
-  void info(String message) {
-    _logger.info(message);
-  }
+  void fine(String message) => _logger.fine(message);
+
+  void info(String message) => _logger.info(message);
+
+  void warning(String message, [Object? error, StackTrace? stackTrace]) =>
+      _logger.warning(message, error, stackTrace);
+
+  void severe(String message, [Object? error, StackTrace? stackTrace]) =>
+      _logger.severe(message, error, stackTrace);
 }

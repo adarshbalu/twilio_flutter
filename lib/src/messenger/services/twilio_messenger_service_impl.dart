@@ -30,10 +30,12 @@ class TwilioMessengerServiceImpl extends TwilioMessengerService {
           messageBody: messageBody,
           twilioCreds: twilioCreds,
           senderIdentifier: senderIdentifier);
-    } on HttpCallException catch (e) {
+    } on HttpCallException catch (e, st) {
+      logger.warning("Failed to Send Messenger Text", e, st);
       throw TwilioFlutterException(
           message: "Failed to Send Messenger Text", thrownException: e);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      logger.severe("Unknown Error: Failed to Send Messenger Text", e, st);
       throw TwilioFlutterException(
           message: "Unknown Error: Failed to Send Messenger Text",
           thrownException: e);
