@@ -45,3 +45,28 @@ jobs:
 
       - name: Pub publish dry run
         run: dart pub publish --dry-run
+
+  example-flutter-test:
+    if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Install example dependencies
+        working-directory: example
+        run: flutter pub get
+
+      - name: Analyze example app
+        working-directory: example
+        run: flutter analyze
+
+      - name: Run example widget tests
+        working-directory: example
+        run: flutter test
