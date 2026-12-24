@@ -117,10 +117,23 @@ TwilioAppState _createMockedState(List<http.Request> capturedRequests) {
 }
 
 Future<void> _scrollAndTap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
+  await tester.scrollUntilVisible(
+    finder,
+    250,
+    scrollable: find.byType(Scrollable).first,
+  );
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
+}
+
+Future<void> _expectResponseText(WidgetTester tester, String text) async {
+  await tester.scrollUntilVisible(
+    find.text(text),
+    -250,
+    scrollable: find.byType(Scrollable).first,
+  );
+  expect(find.text(text), findsOneWidget);
 }
 
 void main() {
@@ -174,19 +187,24 @@ void main() {
 
     // SMS
     await _scrollAndTap(tester, find.text('Send SMS / MMS'));
-    expect(find.text('SID: SM_SMS_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: SM_SMS_1');
 
     // WhatsApp
     await _scrollAndTap(tester, find.text('Send Freeform'));
-    expect(find.text('SID: SM_WA_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: SM_WA_1');
 
     // Messenger
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextField, 'Recipient PSID'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.enterText(
       find.widgetWithText(TextField, 'Recipient PSID'),
       'PSID_12345',
     );
     await _scrollAndTap(tester, find.text('Send Messenger'));
-    expect(find.text('SID: SM_MSG_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: SM_MSG_1');
 
     // Messaging Service Scheduled SMS
     await _scrollAndTap(tester, find.text('Schedule SMS'));
@@ -204,14 +222,14 @@ void main() {
 
     // Create Verify Service -> Send OTP
     await _scrollAndTap(tester, find.text('Create Verify Service'));
-    expect(find.text('SID: VA_TEST_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: VA_TEST_1');
 
     await _scrollAndTap(tester, find.text('Send OTP'));
-    expect(find.text('SID: VE_TEST_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: VE_TEST_1');
 
     // Create TOTP Factor
     await _scrollAndTap(tester, find.text('Create TOTP Factor'));
-    expect(find.text('SID: YF_TEST_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: YF_TEST_1');
 
     // Offline JWT Generator
     await _scrollAndTap(tester, find.text('Generate HS256 JWT'));
@@ -223,8 +241,10 @@ void main() {
       'https://example.com/twilio/webhook',
       const {'From': '+15550000000', 'Body': 'Hello'},
     );
-    await tester.ensureVisible(
+    await tester.scrollUntilVisible(
       find.widgetWithText(TextField, 'X-Twilio-Signature Header'),
+      250,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.enterText(
       find.widgetWithText(TextField, 'X-Twilio-Signature Header'),
@@ -247,13 +267,13 @@ void main() {
     await tester.pumpAndSettle();
 
     await _scrollAndTap(tester, find.text('Make Call'));
-    expect(find.text('SID: CA_TEST_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: CA_TEST_1');
 
     await _scrollAndTap(tester, find.text('Create Room'));
-    expect(find.text('SID: RM_TEST_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: RM_TEST_1');
 
     await _scrollAndTap(tester, find.text('Create Conversation'));
-    expect(find.text('SID: CH_TEST_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: CH_TEST_1');
   });
 
   testWidgets('Email, Content & Lookup tab executes API actions',
@@ -266,13 +286,13 @@ void main() {
     await tester.pumpAndSettle();
 
     await _scrollAndTap(tester, find.text('Send Email'));
-    expect(find.text('SUCCESS (202)'), findsOneWidget);
+    await _expectResponseText(tester, 'SUCCESS (202)');
 
     await _scrollAndTap(tester, find.text('Create Content'));
-    expect(find.text('SID: HX_TEST_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: HX_TEST_1');
 
     await _scrollAndTap(tester, find.text('Lookup Phone Number'));
-    expect(find.text('SUCCESS (200)'), findsOneWidget);
+    await _expectResponseText(tester, 'SUCCESS (200)');
   });
 
   testWidgets('Platform & Analytics tab executes Account, Monitor & Segment',
@@ -285,12 +305,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await _scrollAndTap(tester, find.text('Create Subaccount'));
-    expect(find.text('SID: AC_SUB_TEST_1'), findsOneWidget);
+    await _expectResponseText(tester, 'SID: AC_SUB_TEST_1');
 
     await _scrollAndTap(tester, find.text('Monitor Alerts'));
-    expect(find.text('SUCCESS (200)'), findsOneWidget);
+    await _expectResponseText(tester, 'SUCCESS (200)');
 
     await _scrollAndTap(tester, find.text('Track'));
-    expect(find.text('SUCCESS (200)'), findsOneWidget);
+    await _expectResponseText(tester, 'SUCCESS (200)');
   });
 }
